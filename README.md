@@ -2,6 +2,17 @@
 
 A text-based incremental game about gathering, crafting and machines. You start by punching a tree and work your way up to a powered quarry that digs by itself.
 
+## This branch
+
+`factories` is an experiment. `main` has the version without it.
+
+1. Done: machines are built separately, each with its own queue, plus the mechanical press
+2. Next: pipes, so machines keep pulling from storage
+3. Factories: named groups of linked machines
+4. Machines that triple and quadruple ore
+
+It saves under `splinterdeep-factories-v1`, so it never changes a save from `main`.
+
 ## Play
 
 Open `index.html` in a browser. There is no build step and nothing to install.
@@ -10,7 +21,7 @@ Open `index.html` in a browser. There is no build step and nothing to install.
 
 - **Surface:** chop trees, hunt, fish and grow crops. Food restores the energy that chopping and mining use.
 - **Underground:** each pickaxe breaks new ores and digs deeper: wood 50 m, stone 100 m, iron 200 m, steel 400 m, diamond 800 m. Tunnels need wood supports every 10 blocks.
-- **Processing:** furnace, coke oven and blast furnace for ingots, coal coke and steel, then a crusher and an electric furnace. The advanced crusher also gets nuggets, flint, redstone and dusts from plain stone, gravel and sand.
+- **Processing:** furnace, coke oven and blast furnace for ingots, coal coke and steel, then crushers, electric furnaces and mechanical presses. Advanced crushers also get nuggets, flint, redstone and dusts from plain stone, gravel and sand.
 - **Machines:** wire, coils, circuits and casings, powered by heat generators, wind turbines and solar panels. They run a quarry and a tree cutter.
 - **Storage:** a small shared backpack, cheap barrels that each hold a lot of one item, and chests that hold a mix from one group of items (`GROUPS` in the code).
 
