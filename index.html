@@ -24,7 +24,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:bas
 .note{font-size:13px;color:var(--dim);margin-top:8px}
 .mach{margin-top:12px;border:1px solid var(--line);border-radius:4px;padding:10px 12px 12px}
 .bar{height:8px;background:#333;margin:6px 0 10px}.fb{display:block;height:100%;background:#f58f5c}
-.pick{flex-wrap:wrap}.pick button{padding:6px 9px;flex:1 0 auto!important}#gen,#tc,#aq{margin-bottom:8px}#rn+h2{margin-top:14px}.mach .bar+h2{margin-top:14px}.fuel{display:flex;align-items:center;gap:12px;margin-top:8px}.fuel .many{flex:1;margin:0}.pick button{border-color:var(--line)}.pick [aria-pressed=true]{background:var(--ink);color:#111}#eb{display:block;height:100%;background:#e8c64a}#en{margin-bottom:16px}#eat button{border-color:var(--line);line-height:1.3;font-size:14px;padding:5px;flex:1 1 0}#food{margin-top:16px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}#pt,#lim{margin:0 0 8px}
+.pick{flex-wrap:wrap}.pick button{padding:6px 9px;flex:1 0 auto!important}#gen,#tc,#aq{margin-bottom:8px}#rn+h2{margin-top:14px}.mach .bar+h2{margin-top:14px}.fuel{display:flex;align-items:center;gap:12px;margin-top:8px}.fuel .many{flex:1;margin:0}.pick button{border-color:var(--line)}.pick [aria-pressed=true]{background:var(--ink);color:#111}#eb{display:block;height:100%;background:#e8c64a}#en{margin-bottom:16px}#eat button{border-color:var(--line);line-height:1.3;font-size:14px;padding:5px;flex:1 1 0}#food{margin-top:16px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}#lvs{margin:0 0 10px}#pt,#lim{margin:0 0 8px}
 #tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px;margin:20px 0 12px}
 #tabs button{flex:1 0 auto;padding:6px;font-size:13px}#tabs [aria-selected=true],#areas [aria-selected=true]{background:var(--ink);color:#111;border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
@@ -45,7 +45,7 @@ textarea{display:block;width:100%;height:84px;background:#000;border:1px solid v
 <div id="areas" role="tablist" aria-label="Areas"><button role="tab" id="a-woods" data-a="woods" aria-controls="p-woods">Surface</button><button role="tab" id="a-quarry" data-a="quarry" aria-controls="p-quarry">Underground</button></div>
 <div id="p-woods" role="tabpanel" aria-labelledby="a-woods"><button class="hit" id="hw" data-a="woods"><i></i><span></span><span></span></button><h2 id="food">Get food</h2><button class="hit" id="hh" data-a="hunt"><i></i><span></span><span></span></button>
 <div class="two"><button class="hit" id="bf"><i></i><span></span><span></span></button><button class="hit" id="bc"><i></i><span></span><span></span></button></div></div>
-<div id="p-quarry" role="tabpanel" aria-labelledby="a-quarry" hidden><p id="depth"></p><p class="note" id="lim" hidden></p><p class="note" id="pt"></p><button class="hit" id="hq" data-a="quarry"><i></i><span></span><span></span></button><p class="note" id="odds" hidden></p></div>
+<div id="p-quarry" role="tabpanel" aria-labelledby="a-quarry" hidden><div class="many pick" id="lvs" role="group" aria-label="Level to mine" hidden></div><p id="depth"></p><p class="note" id="lim" hidden></p><p class="note" id="pt"></p><button class="hit" id="hq" data-a="quarry"><i></i><span></span><span></span></button><p class="note" id="odds" hidden></p></div>
 <div id="tabs" role="tablist" aria-label="Menus"></div>
 <div id="lists"></div>
 <div id="Processing" role="tabpanel" aria-labelledby="t-Processing" hidden></div>
@@ -57,38 +57,45 @@ textarea{display:block;width:100%;height:84px;background:#000;border:1px solid v
 <script>
 {
 /* ---------- Balance: tune everything here ---------- */
-const SWING_MS=250, OFFLINE_CAP=8*3600, SMELT_S=6, CRAFT_S=2, TOOL_S=4, STACK=64, PACK=128, CHEST=256, IRON_CHEST=640, BARREL=512, BARRELS=8, SWING_ENERGY=.2, MAX_ENERGY=100, PROP_EVERY=10, PROP_LOGS=4, SWORD=3, GEN_RATE=10, GEN_FUEL=480, GEN_STORE=1000, SUN_POWER=8, DIG_S=5, DIG_POWER=15, CUT_S=8, CUT_POWER=5, DAY_S=600, CROP_S=300, CROP_N=30, FISH_S=[8,16]; // STACK: most of a material one Craft all can use
-const RES={wood:'Wood logs',plank:'Wood planks',stick:'Sticks',stone:'Stone',sand:'Sand',clay:'Clay',gravel:'Gravel',flint:'Flint',coal:'Coal',charcoal:'Charcoal',copper:'Copper ore',tin:'Tin ore',ore:'Iron ore',lead:'Lead ore',redstone:'Redstone',gold:'Gold ore',obsidian:'Obsidian',diamond:'Diamonds',copperbar:'Copper ingots',tinbar:'Tin ingots',ingot:'Iron ingots',grate:'Iron bars',brick:'Clay bricks',cokebrick:'Coke bricks',coke:'Coal coke',blastbrick:'Blast bricks',steel:'Steel ingots',goldbar:'Gold ingots',glass:'Glass',coppernugget:'Copper nuggets',tinnugget:'Tin nuggets',ironnugget:'Iron nuggets',goldnugget:'Gold nuggets',golddust:'Gold dust',copperdust:'Copper dust',tindust:'Tin dust',irondust:'Iron dust',wire:'Copper wire',coil:'Copper coils',circuit:'Circuits',casing:'Machine casings',crop:'Crops',fish:'Fish',meat:'Meat'};
+const SWING_MS=250, OFFLINE_CAP=8*3600, SMELT_S=6, CRAFT_S=2, TOOL_S=4, STACK=64, PACK=128, CHEST=256, IRON_CHEST=640, BARREL=512, BARRELS=8, SWING_ENERGY=.2, MAX_ENERGY=100, PROP_EVERY=10, PROP_LOGS=4, SWORD=3, GEN_RATE=10, GEN_FUEL=480, GEN_STORE=1000, SUN_POWER=8, DIG_S=5, DIG_POWER=15, CUT_S=8, CUT_POWER=5, DAY_S=600, CROP_S=300, CROP_N=10, FISH_S=[8,16]; // STACK: most of a material one Craft all can use
+const RES={wood:'Wood logs',plank:'Wood planks',stick:'Sticks',stone:'Stone',sand:'Sand',clay:'Clay',gravel:'Gravel',flint:'Flint',coal:'Coal',charcoal:'Charcoal',copper:'Copper ore',tin:'Tin ore',ore:'Iron ore',lead:'Lead ore',redstone:'Redstone',gold:'Gold ore',obsidian:'Obsidian',diamond:'Diamonds',copperbar:'Copper ingots',tinbar:'Tin ingots',ingot:'Iron ingots',grate:'Iron bars',brick:'Clay bricks',cokebrick:'Coke bricks',coke:'Coal coke',blastbrick:'Blast bricks',steel:'Steel ingots',leadbar:'Lead ingots',leaddust:'Lead dust',goldbar:'Gold ingots',glass:'Glass',coppernugget:'Copper nuggets',tinnugget:'Tin nuggets',ironnugget:'Iron nuggets',goldnugget:'Gold nuggets',golddust:'Gold dust',copperdust:'Copper dust',tindust:'Tin dust',irondust:'Iron dust',wire:'Copper wire',coil:'Copper coils',circuit:'Circuits',casing:'Machine casings',advcasing:'Advanced casings',crop:'Crops',fish:'Fish',meat:'Meat'};
 // Storage: an item with a barrel is kept only there. Other items share their group's chest, or the backpack if it has none
 const GROUPS={
  wood:{n:'wood',k:['wood','plank','stick']},
  stone:{n:'stone',k:['stone','gravel','sand','clay','flint','glass','brick','cokebrick','blastbrick']},
  fuel:{n:'fuel',k:['coal','charcoal','coke']},
- ore:{n:'ore',k:['copper','tin','ore','lead','gold','copperdust','tindust','irondust','golddust']},
- metal:{n:'metal',k:['copperbar','tinbar','ingot','steel','goldbar','grate','coppernugget','tinnugget','ironnugget','goldnugget']},
+ ore:{n:'ore',k:['copper','tin','ore','lead','gold','copperdust','tindust','irondust','leaddust','golddust']},
+ metal:{n:'metal',k:['copperbar','tinbar','ingot','steel','leadbar','goldbar','grate','coppernugget','tinnugget','ironnugget','goldnugget']},
  gem:{n:'valuables',k:['redstone','obsidian','diamond']},
- part:{n:'machine parts',k:['wire','coil','circuit','casing']},
+ part:{n:'machine parts',k:['wire','coil','circuit','casing','advcasing']},
  food:{n:'food',k:['crop','fish','meat']}};
 const GROUP_OF=Object.fromEntries(Object.entries(GROUPS).flatMap(([g,G])=>G.k.map(k=>[k,g])));
-const COL={wood:'#dd9a66',plank:'#e8b67c',stick:'#dcbc95',stone:'#b9b9b9',sand:'#ead9a0',clay:'#a9c0c9',gravel:'#c9aa9c',flint:'#8fbbe6',coal:'#a79dbb',charcoal:'#bda58f',copper:'#ff8a4c',tin:'#cfe0e6',ore:'#eeb3a2',lead:'#9fb0dc',redstone:'#ff6b6b',gold:'#ffd84a',obsidian:'#b48af0',diamond:'#7df0ea',copperbar:'#ffa877',tinbar:'#e4f0f4',ingot:'#ffffff',grate:'#d0d0d0',brick:'#e58d74',cokebrick:'#d3a98c',coke:'#a5a5b5',blastbrick:'#e0a05c',steel:'#a9cdf5',goldbar:'#ffe27a',glass:'#cdeef2',coppernugget:'#ffa06a',tinnugget:'#dbe9ee',ironnugget:'#eec3b6',goldnugget:'#ffe066',golddust:'#f0cf5a',copperdust:'#ff9d6b',tindust:'#d5e3e8',irondust:'#e3b3a6',wire:'#ffb48a',coil:'#f59a5c',circuit:'#8fe0a0',casing:'#c3cede',crop:'#c9dc7a',fish:'#8ed0e0',meat:'#f09a9a'};
-// from = depth where a block starts to appear, p = base chance per block, by = amount dropped, pick = pickaxe tier needed
+const COL={wood:'#dd9a66',plank:'#e8b67c',stick:'#dcbc95',stone:'#b9b9b9',sand:'#ead9a0',clay:'#a9c0c9',gravel:'#c9aa9c',flint:'#8fbbe6',coal:'#a79dbb',charcoal:'#bda58f',copper:'#ff8a4c',tin:'#cfe0e6',ore:'#eeb3a2',lead:'#9fb0dc',redstone:'#ff6b6b',gold:'#ffd84a',obsidian:'#b48af0',diamond:'#7df0ea',copperbar:'#ffa877',tinbar:'#e4f0f4',ingot:'#ffffff',grate:'#d0d0d0',brick:'#e58d74',cokebrick:'#d3a98c',coke:'#a5a5b5',blastbrick:'#e0a05c',steel:'#a9cdf5',leadbar:'#b3c1ee',leaddust:'#a3b2dd',goldbar:'#ffe27a',glass:'#cdeef2',coppernugget:'#ffa06a',tinnugget:'#dbe9ee',ironnugget:'#eec3b6',goldnugget:'#ffe066',golddust:'#f0cf5a',copperdust:'#ff9d6b',tindust:'#d5e3e8',irondust:'#e3b3a6',wire:'#ffb48a',coil:'#f59a5c',circuit:'#8fe0a0',casing:'#c3cede',advcasing:'#a9b8ea',crop:'#c9dc7a',fish:'#8ed0e0',meat:'#f09a9a'};
+// from = depth you must have reached before a block appears, by = amount dropped, pick = pickaxe tier needed
 const BLOCKS={
  tree:{n:'Tree',hp:24,give:'wood'},
  deer:{n:'Deer',hp:60,give:'meat'},
  stone:{n:'Stone',hp:24,give:'stone'},
- sand:{n:'Sand',hp:12,give:'sand',by:2,from:3,p:.08},
- clay:{n:'Clay',hp:14,give:'clay',by:4,from:6,p:.08},
- gravel:{n:'Gravel',hp:14,give:'gravel',from:12,p:.08},
- coal:{n:'Coal seam',hp:34,give:'coal',from:25,p:.11},
- copper:{n:'Copper vein',hp:42,give:'copper',from:15,p:.05,pick:2},
- tin:{n:'Tin vein',hp:42,give:'tin',from:20,p:.05,pick:2},
- lead:{n:'Lead vein',hp:80,give:'lead',from:0,p:.05,pick:3},
- redstone:{n:'Redstone vein',hp:70,give:'redstone',by:4,from:120,p:.05,pick:3},
- gold:{n:'Gold vein',hp:90,give:'gold',from:150,p:.03,pick:3},
- obsidian:{n:'Obsidian',hp:160,give:'obsidian',from:400,p:.04,pick:5},
- diamond:{n:'Diamond vein',hp:120,give:'diamond',from:300,p:.02,pick:4},
- ore:{n:'Iron vein',hp:56,give:'ore',from:60,p:.07,pick:2}};
-const PICK=[0,2,2.5,3.125,3.90625,4.8828125], DEPTH=[0,50,100,200,400,800], AXE=[1,2,2.5,3.125], TIER=['None','Wood','Stone','Iron','Steel','Diamond'];
+ sand:{n:'Sand',hp:12,give:'sand',by:2,from:3},
+ clay:{n:'Clay',hp:14,give:'clay',by:4,from:6},
+ gravel:{n:'Gravel',hp:14,give:'gravel',from:12},
+ coal:{n:'Coal seam',hp:34,give:'coal',from:25},
+ copper:{n:'Copper vein',hp:42,give:'copper',from:50,pick:2},
+ tin:{n:'Tin vein',hp:42,give:'tin',from:55,pick:2},
+ lead:{n:'Lead vein',hp:80,give:'lead',from:200,pick:4},
+ redstone:{n:'Redstone vein',hp:70,give:'redstone',by:4,from:120,pick:3},
+ gold:{n:'Gold vein',hp:90,give:'gold',from:150,pick:3},
+ obsidian:{n:'Obsidian',hp:160,give:'obsidian',from:400,pick:5},
+ diamond:{n:'Diamond vein',hp:120,give:'diamond',from:300,pick:4},
+ ore:{n:'Iron vein',hp:56,give:'ore',from:60,pick:2}};
+// One depth level per pickaxe. The numbers are the chance in % of each block there, and the rest is stone
+const LEVELS=[
+ {from:0,to:50,sand:12,clay:12,gravel:10,coal:10},
+ {from:50,to:100,coal:14,copper:10,tin:10,ore:6,sand:4,clay:4,gravel:4},
+ {from:100,to:200,ore:14,redstone:9,coal:6,gold:5,copper:3,tin:3},
+ {from:200,to:400,lead:10,ore:8,gold:7,redstone:6,coal:4,diamond:3},
+ {from:400,to:800,obsidian:8,redstone:8,gold:6,lead:6,diamond:5,ore:4}];
+const PICK=[0,2,2.5,3.125,3.90625,4.8828125], DEPTH=[0,...LEVELS.map(l=>l.to)], AXE=[1,2,2.5,3.125], TIER=['None','Wood','Stone','Iron','Steel','Diamond'];
 // only: recipe goes away once that thing is built. one: bought once. Otherwise repeatable, cost grows by k per level.
 let barrelFor='stone'; // picked in the barrel menu
 const ITEMS=[
@@ -116,28 +123,29 @@ const ITEMS=[
  {id:'coil',g:'Machines',n:'Copper coils',d:'Turn motion and heat into power.',c:{wire:8,ingot:1},see:s=>s.tot.redstone,make:1},
  {id:'circuit',g:'Machines',n:'Circuits',d:'Control a machine.',c:{redstone:4,wire:4,tinbar:1},see:s=>s.tot.redstone,make:1},
  {id:'casing',g:'Machines',n:'Machine casings',d:'The steel body of every machine.',c:{steel:4},see:s=>s.tot.redstone,make:1},
+ {id:'advcasing',g:'Machines',n:'Advanced casings',d:'A machine casing lined with lead, for advanced machines.',c:{casing:1,leadbar:4},see:s=>s.tot.redstone,make:1},
  {id:'heatgen',g:'Machines',n:'Heat generator',d:`Burns coal or charcoal to make ${GEN_RATE} power per second. Each one also stores ${GEN_STORE} power.`,c:{casing:1,coil:2,circuit:1},see:s=>s.tot.redstone,many:1},
  {id:'wind',g:'Machines',n:'Wind turbine',d:`Makes 1 to 5 power per second as the wind changes, with no fuel. Stores ${GEN_STORE} power.`,c:{casing:1,coil:3,ingot:6},see:s=>s.tot.redstone,many:1},
  {id:'solar',g:'Machines',n:'Solar panel',d:`Makes ${SUN_POWER} power per second by day and none at night, with no fuel. Stores ${GEN_STORE} power.`,c:{casing:1,circuit:2,glass:6,goldbar:1},see:s=>s.tot.redstone,many:1},
- {id:'crusher',g:'Machines',n:'Crusher',d:'Crushes 1 copper, tin, iron or gold ore into 2 dusts. Each dust smelts into an ingot. Uses 5 power per second.',c:{casing:1,coil:1,circuit:1,flint:3},max:1,tool:1,see:s=>s.tot.redstone},
+ {id:'crusher',g:'Machines',n:'Crusher',d:'Crushes 1 copper, tin, iron, lead or gold ore into 2 dusts. Each dust smelts into an ingot. Uses 5 power per second.',c:{casing:1,coil:1,circuit:1,flint:3},max:1,tool:1,see:s=>s.tot.redstone},
  {id:'efurnace',g:'Machines',n:'Electric furnace',d:'Smelts everything the furnace does, twice as fast and with no fuel. Uses 5 power per second.',c:{casing:1,coil:2,circuit:1,brick:8},max:1,tool:1,see:s=>s.tot.redstone},
  {id:'treecutter',g:'Machines',n:'Tree cutter',d:`Cuts 1 wood log every ${CUT_S} seconds. Uses ${CUT_POWER} power per second.`,c:{casing:1,coil:2,circuit:2,steel:3},max:1,tool:1,see:s=>s.tot.redstone},
- {id:'autoquarry',g:'Machines',n:'Quarry',d:`Digs 1 block every ${DIG_S} seconds at your current depth and keeps everything it finds. Uses ${DIG_POWER} power per second, and ${PROP_LOGS} wood logs for supports every ${PROP_EVERY} blocks.`,c:{casing:4,coil:4,circuit:4,goldbar:4},max:1,tool:1,see:s=>s.tot.redstone},
+ {id:'autoquarry',g:'Machines',n:'Quarry',d:`Digs 1 block every ${DIG_S} seconds at the level you are mining and keeps everything it finds. Uses ${DIG_POWER} power per second, and ${PROP_LOGS} wood logs for supports every ${PROP_EVERY} blocks.`,c:{casing:4,coil:4,circuit:4,goldbar:4},max:1,tool:1,see:s=>s.tot.redstone},
  ...Object.entries(GROUPS).flatMap(([g,G])=>{const all=G.k.map(k=>RES[k].toLowerCase()).join(', ');return[
   {id:'chest-'+g,g:'Craft',n:`Wooden chest for ${G.n}`,d:`Holds ${CHEST} items in total, out of your backpack: ${all}.`,c:{plank:64,ingot:4},max:1,tool:1,see:s=>s.tot.ingot&&G.k.some(k=>s.tot[k])},
   {id:'iron-'+g,g:'Upgrades',n:`Iron chest for ${G.n}`,d:`Room for ${IRON_CHEST} more items in total: ${all}.`,c:{ingot:32},max:1,tool:1,see:s=>s.up['chest-'+g]}]}),
  ...Object.keys(RES).map(k=>({id:'barrel-'+k,g:'Craft',barrel:k,n:'Barrel for '+RES[k].toLowerCase(),d:`Holds ${BARREL} ${RES[k].toLowerCase()} and nothing else, so it takes no room anywhere else.`,c:{plank:24},max:BARRELS,many:1,see:()=>barrelFor===k})),
- {id:'crusher2',g:'Upgrades',n:'Advanced crusher',d:'Upgrades your crusher to run twice as fast, using 10 power per second. It can also crush stone into metal nuggets, gravel into flint and coal, and sand into redstone and metal dusts.',c:{casing:2,coil:2,circuit:4,goldbar:2},max:1,tool:1,see:s=>s.up.crusher},
+ {id:'crusher2',g:'Upgrades',n:'Advanced crusher',d:'Upgrades your crusher to run twice as fast, using 10 power per second. It can also crush stone into metal nuggets, gravel into flint and coal, and sand into redstone and metal dusts.',c:{advcasing:2,coil:2,circuit:4,goldbar:2},max:1,tool:1,see:s=>s.up.crusher},
  {id:'pick2',g:'Upgrades',n:'Stone pickaxe',d:'Hits 25% harder than wood, breaks copper, tin and iron, and digs down to 100 m.',c:{stone:10,stick:2},see:s=>s.pick>0&&s.tot.stone,pick:2},
  {id:'axe2',g:'Upgrades',n:'Stone axe',d:'Hits 25% harder than the wood axe.',c:{stone:14,stick:4},see:s=>s.axe>0&&s.pick>1,axe:2},
- {id:'pick3',g:'Upgrades',n:'Iron pickaxe',d:'Hits 25% harder than stone, breaks lead, redstone and gold, and digs down to 200 m.',c:{ingot:3,stick:2},see:s=>s.tot.ore&&s.pick>1,pick:3},
- {id:'pick4',g:'Upgrades',n:'Steel pickaxe',d:'Hits 25% harder than iron, breaks diamond, and digs down to 400 m.',c:{steel:15,stick:2},see:s=>(s.tot.steel||s.up.blastfurnace)&&s.pick>2,pick:4},
+ {id:'pick3',g:'Upgrades',n:'Iron pickaxe',d:'Hits 25% harder than stone, breaks redstone and gold, and digs down to 200 m.',c:{ingot:3,stick:2},see:s=>s.tot.ore&&s.pick>1,pick:3},
+ {id:'pick4',g:'Upgrades',n:'Steel pickaxe',d:'Hits 25% harder than iron, breaks lead and diamond, and digs down to 400 m.',c:{steel:15,stick:2},see:s=>(s.tot.steel||s.up.blastfurnace)&&s.pick>2,pick:4},
  {id:'pick5',g:'Upgrades',n:'Diamond pickaxe',d:'Hits 25% harder than steel, breaks obsidian, and digs down to 800 m.',c:{diamond:5,stick:2},see:s=>s.pick>3,pick:5},
  {id:'axe3',g:'Upgrades',n:'Iron axe',d:'Hits 25% harder than the stone axe.',c:{ingot:3,stick:4},see:s=>s.tot.ingot&&s.axe>1,axe:3}];
 
 const FOOD={crop:10,fish:20,meat:25}; // energy each one gives
 // Machines work through a queue, first in, first out. make = input -> output, fuels = what it can burn, per = items one piece of fuel smelts (1 if left out), s = seconds per item, power = power per second while running, out = how many each item makes, rand = inputs with a random result, once upgraded
-const SMELTS={clay:'brick',sand:'glass',copper:'copperbar',tin:'tinbar',ore:'ingot',gold:'goldbar',wood:'charcoal',golddust:'goldbar',copperdust:'copperbar',tindust:'tinbar',irondust:'ingot'};
+const SMELTS={clay:'brick',sand:'glass',copper:'copperbar',tin:'tinbar',ore:'ingot',lead:'leadbar',gold:'goldbar',wood:'charcoal',leaddust:'leadbar',golddust:'goldbar',copperdust:'copperbar',tindust:'tinbar',irondust:'ingot'};
 // What the advanced crusher finds: [item, chance in %, amount]. Anything short of 100% is a chance of nothing
 const SIFT={
  stone:[['ironnugget',40,2],['coppernugget',25,2],['tinnugget',25,2],['goldnugget',10,2]],
@@ -145,19 +153,19 @@ const SIFT={
  sand:[['redstone',45,1],['irondust',5,1],['copperdust',5,1],['tindust',5,1],['golddust',2,1]]};
 const MACH={
  furnace:{n:'Furnace',verb:'Smelt',fuels:['coal','charcoal'],per:8,s:SMELT_S,make:SMELTS},
- crusher:{n:'Crusher',verb:'Crush',power:5,s:8,out:2,make:{copper:'copperdust',tin:'tindust',ore:'irondust',gold:'golddust'},rand:SIFT},
+ crusher:{n:'Crusher',verb:'Crush',power:5,s:8,out:2,make:{copper:'copperdust',tin:'tindust',ore:'irondust',lead:'leaddust',gold:'golddust'},rand:SIFT},
  efurnace:{n:'Electric furnace',verb:'Smelt',power:5,s:3,make:SMELTS},
  cokeoven:{n:'Coke oven',verb:'Bake',fuels:['coal','charcoal'],per:8,s:60,make:{coal:'coke'}},
  blastfurnace:{n:'Blast furnace',verb:'Smelt',fuels:['coke'],unit:'iron ingot',s:60,make:{ingot:'steel'}}};
 // Fuel for one item: m.fu is the player's choice where there is one
 const fuelOf=(i,k,fu)=>{const M=MACH[i];return !M.fuels?'':M.fuels.includes(fu)?fu:M.fuels[0]};
 const perFuel=i=>MACH[i].per||1;
-const FIRST={ironnugget:'Your first iron nuggets. Nine make an ingot.',coppernugget:'Your first copper nuggets. Nine make an ingot.',tinnugget:'Your first tin nuggets. Nine make an ingot.',goldnugget:'Your first gold nuggets. Nine make an ingot.',glass:'Your first glass. Solar panels need it.',goldbar:'Your first gold ingot.',golddust:'Your first gold dust. Each one smelts into an ingot.',copperdust:'Your first copper dust. Each one smelts into an ingot.',tindust:'Your first tin dust. Each one smelts into an ingot.',irondust:'Your first iron dust. Each one smelts into an ingot.',charcoal:'Your first charcoal. It burns just like coal in the furnace.',brick:'Your first clay brick.',copperbar:'Your first copper ingot.',tinbar:'Your first tin ingot.',ingot:'Your first iron ingot. Three make an iron pickaxe.',coke:'Your first coal coke. It burns hot enough for steel.',steel:'Your first steel ingot!'};
+const FIRST={ironnugget:'Your first iron nuggets. Nine make an ingot.',coppernugget:'Your first copper nuggets. Nine make an ingot.',tinnugget:'Your first tin nuggets. Nine make an ingot.',goldnugget:'Your first gold nuggets. Nine make an ingot.',glass:'Your first glass. Solar panels need it.',goldbar:'Your first gold ingot.',leadbar:'Your first lead ingot. Advanced casings need four.',leaddust:'Your first lead dust. Each one smelts into an ingot.',golddust:'Your first gold dust. Each one smelts into an ingot.',copperdust:'Your first copper dust. Each one smelts into an ingot.',tindust:'Your first tin dust. Each one smelts into an ingot.',irondust:'Your first iron dust. Each one smelts into an ingot.',charcoal:'Your first charcoal. It burns just like coal in the furnace.',brick:'Your first clay brick.',copperbar:'Your first copper ingot.',tinbar:'Your first tin ingot.',ingot:'Your first iron ingot. Three make an iron pickaxe.',coke:'Your first coal coke. It burns hot enough for steel.',steel:'Your first steel ingot!'};
 
 /* ---------- State ---------- */
 const $=i=>document.getElementById(i), KEY='splinterdeep-v1';
 const zero=()=>Object.fromEntries(Object.keys(RES).map(k=>[k,0]));
-const fresh=()=>({v:4,shut:[],dig:{on:true,t:0,left:0,n:0},cut:{on:true,t:0,n:0},power:0,clock:0,gen:{fuel:0,e:0,on:true,fu:'coal'},energy:MAX_ENERGY,prop:PROP_EVERY,dug:0,fishT:-1,fishW:12,cropT:-1,at:'woods',have:zero(),tot:zero(),up:{},pick:0,axe:0,depth:0,tab:'Craft',jobs:{},m:Object.fromEntries(Object.keys(MACH).map(i=>[i,{q:[],sel:Object.keys(MACH[i].make)[0],fu:MACH[i].fuels?.[0]||'',heat:0,on:true,t:0}])),t:{woods:{k:'tree',hp:24},quarry:{k:'stone',hp:24},hunt:{k:'deer',hp:60}},time:Date.now()});
+const fresh=()=>({v:4,lvl:0,shut:[],dig:{on:true,t:0,left:0,n:0},cut:{on:true,t:0,n:0},power:0,clock:0,gen:{fuel:0,e:0,on:true,fu:'coal'},energy:MAX_ENERGY,prop:PROP_EVERY,dug:0,fishT:-1,fishW:12,cropT:-1,at:'woods',have:zero(),tot:zero(),up:{},pick:0,axe:0,depth:0,tab:'Craft',jobs:{},m:Object.fromEntries(Object.keys(MACH).map(i=>[i,{q:[],sel:Object.keys(MACH[i].make)[0],fu:MACH[i].fuels?.[0]||'',heat:0,on:true,t:0}])),t:{woods:{k:'tree',hp:24},quarry:{k:'stone',hp:24},hunt:{k:'deer',hp:60}},time:Date.now()});
 let S=fresh(), held='', last=0, wiped=0;
 const lv=i=>S.up[i]||0;
 const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;const r={...f,...o,have:{...f.have,...o.have},tot:{...f.tot,...o.tot},up:Object.fromEntries(Object.entries(o.up||{}).filter(([k])=>ITEMS.some(u=>u.id===k)).map(([k,n])=>[k,Math.min(n,ITEMS.find(u=>u.id===k).max||n)])),t:{...f.t,...o.t}};
@@ -180,7 +188,9 @@ const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;const r={...f,.
   r.have.ingot+=paid('crate',12,1.4);r.have.plank+=paid('chest',32,1.5);
   if(Object.values(r.have).reduce((a,n)=>a+n,0)>PACK)r.have.plank=Math.max(r.have.plank,256)}
  r.v=f.v;
- if(r.at!=='quarry'||!r.pick)r.at='woods';return r};
+ if(r.at!=='quarry'||!r.pick)r.at='woods';
+ {let d=0;LEVELS.forEach((l,i)=>{if(r.pick>i&&r.depth>=l.from)d=i});r.lvl=Number.isInteger(o.lvl)&&o.lvl>=0&&o.lvl<d?o.lvl:d}
+ return r};
 const save=()=>{S.time=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const fmt=n=>n<1e4?String(Math.floor(n)):n<1e6?(n/1e3).toFixed(1)+'k':(n/1e6).toFixed(2)+'M';
 const say=t=>{$('msg').textContent=t};
@@ -204,12 +214,19 @@ function toss(k,n){n=Math.min(n,Math.floor(S.have[k]||0));if(n<1)return;S.have[k
 function untoss(){if(!thrown)return;S.have[thrown.k]+=thrown.n;say(`Got back ${fmt(thrown.n)} ${RES[thrown.k].toLowerCase()}.`);thrown=null;save();draw()}
 const gain=(k,n=1)=>{n=Math.min(n,space(k));const first=!S.tot[k]&&n>0;S.have[k]+=n;S.tot[k]+=n;return first};
 const FINDS=['sand','clay','gravel','coal','copper','tin','ore','lead','redstone','gold','obsidian','diamond'];
-const open=k=>S.depth>=BLOCKS[k].from&&S.pick>=(BLOCKS[k].pick||1);
-const odds=()=>{const o={stone:1};for(const k of FINDS)if(open(k)){o[k]=BLOCKS[k].p;o.stone-=o[k]}return o};
+const canReach=i=>S.pick>i&&S.depth>=LEVELS[i].from;
+const deepest=()=>{let d=0;LEVELS.forEach((l,i)=>{if(canReach(i))d=i});return d};
+const lowest=()=>S.lvl===deepest(); // only the deepest level goes any deeper
+const depthNow=()=>lowest()?S.depth:LEVELS[S.lvl].to;
+const open=k=>S.depth>=BLOCKS[k].from&&S.pick>=(BLOCKS[k].pick||1)&&!!LEVELS[S.lvl][k];
+const odds=()=>{const o={stone:1};for(const k of FINDS)if(open(k)){o[k]=LEVELS[S.lvl][k]/100;o.stone-=o[k]}return o};
 const roll=()=>{ // choose the next underground block; the first of each kind is guaranteed
  for(const k of FINDS)if(open(k)&&!S.tot[BLOCKS[k].give])return k;
  const o=odds();let x=Math.random();for(const k in o)if((x-=o[k])<0)return k;return 'stone'};
-const NEW={wood:'Your first log. Cut it into planks.',stone:'Stone! Ten of these make a better pickaxe.',sand:'Sand. It goes into coke bricks.',clay:'Clay. A furnace can turn it into clay bricks.',gravel:'Loose gravel. Some of it hides flint.',coal:'Coal! The furnace will need it.',copper:'Copper! A furnace can smelt it into ingots.',tin:'Tin. A furnace can smelt it into ingots.',meat:'Meat! It gives the most energy.',ore:'Iron at last. It needs a furnace.',lead:'Lead, dull and heavy.',redstone:'Redstone! It hums faintly. Machines will need it.',gold:'Gold! Rare, and slow to dig out.',obsidian:'Obsidian, the hardest rock down here.',diamond:'Diamonds! The rarest find of all. Five make a pickaxe.',flint:'A sharp piece of flint, hidden in the gravel.'};
+// Runs f, and follows it down if it opened a deeper level while you were at the bottom
+const follow=f=>{const at=lowest();f();if(at&&!lowest()){S.lvl=deepest();say(`You reached a new level, ${LEVELS[S.lvl].from} to ${LEVELS[S.lvl].to} m.`)}};
+function setLevel(i){if(!canReach(i)||i===S.lvl)return;S.lvl=i;held='';say(`Now mining at ${LEVELS[i].from} to ${LEVELS[i].to} m.`);save();draw()}
+const NEW={wood:'Your first log. Cut it into planks.',stone:'Stone! Ten of these make a better pickaxe.',sand:'Sand. It goes into coke bricks.',clay:'Clay. A furnace can turn it into clay bricks.',gravel:'Loose gravel. Some of it hides flint.',coal:'Coal! The furnace will need it.',copper:'Copper! A furnace can smelt it into ingots.',tin:'Tin. A furnace can smelt it into ingots.',meat:'Meat! It gives the most energy.',ore:'Iron at last. It needs a furnace.',lead:'Lead, dull and heavy. Advanced machines need it.',redstone:'Redstone! It hums faintly. Machines will need it.',gold:'Gold! Rare, and slow to dig out.',obsidian:'Obsidian, the hardest rock down here.',diamond:'Diamonds! The rarest find of all. Five make a pickaxe.',flint:'A sharp piece of flint, hidden in the gravel.'};
 const drop=k=>{const g=BLOCKS[k].give;if(gain(g,BLOCKS[k].by)&&NEW[g])say(NEW[g]);
  if(k==='gravel'&&(!S.tot.flint&&S.tot.gravel>=3||Math.random()<.3)){if(gain('flint'))say(NEW.flint);return 'flint'}};
 const power=a=>a==='quarry'?PICK[S.pick]:a==='hunt'?SWORD:tired()?1:AXE[S.axe];
@@ -230,7 +247,7 @@ function swing(a){
  if(a==='quarry'&&S.dug>=S.prop){S.have.wood-=PROP_LOGS;S.prop+=PROP_EVERY;say(`Used ${PROP_LOGS} wood logs for supports.`)}
  if(a!=='hunt')S.energy=Math.max(0,Math.round((S.energy-SWING_ENERGY)*10)/10);
  const t=S.t[a];t.hp-=power(a);
- if(t.hp<=0){const g=BLOCKS[t.k].give;if(!space(g))say(noRoom(g));drop(t.k);if(a==='quarry'){S.dug++;if(S.depth<DEPTH[S.pick])S.depth++;t.k=roll()}t.hp=BLOCKS[t.k].hp}
+ if(t.hp<=0){const g=BLOCKS[t.k].give;if(!space(g))say(noRoom(g));drop(t.k);if(a==='quarry'){S.dug++;if(lowest()&&S.depth<DEPTH[S.pick])follow(()=>S.depth++);t.k=roll()}t.hp=BLOCKS[t.k].hp}
  draw()}
 // Generators only burn what fits in storage, so no fuel is wasted when it is full
 // clock = seconds played, which drives the wind and the day
@@ -286,13 +303,13 @@ function buy(u,n=1){if(owned(u)||!u.make&&busy(u))return;
  const j=S.jobs[u.id]||={n:0,t:0};j.n+=n;save();draw()}
 function finish(u,n){
  if(u.make){gain(u.id,u.make*n);if(!busy(u))say(RES[u.id]+' finished.')}
- else if(u.pick||u.axe){if(u.pick)S.pick=Math.max(S.pick,u.pick);else S.axe=Math.max(S.axe,u.axe);say(u.id==='pick1'?'Wood pickaxe made. You can go underground now.':u.n+' made.')}
+ else if(u.pick||u.axe){if(u.pick)follow(()=>S.pick=Math.max(S.pick,u.pick));else S.axe=Math.max(S.axe,u.axe);say(u.id==='pick1'?'Wood pickaxe made. You can go underground now.':u.n+' made.')}
  else{for(const x of ITEMS)if(x.only===u.id)stop(x);S.up[u.id]=Math.min(u.max||1/0,lv(u.id)+1);say(u.n+(u.tool?' made.':' built.'))}
  save()}
 function stop(u){const n=busy(u);if(!n)return;for(const[k,c]of Object.entries(cost(u)))S.have[k]+=c*n;delete S.jobs[u.id];say('Stopped. Unused materials are back.');save();draw()}
 const goal=()=>packed()>=PACK?'Make room in your backpack. Craft a barrel or chest, or throw something away.':S.pick&&S.energy<20?(canFeed()?'Energy is low. Eat something, or get food on the surface.':'Energy is low. Craft a sword, fishing pole or hoe to get food.'):S.pick&&noProps()?`Get ${PROP_LOGS} wood logs for supports, then dig deeper.`:!S.tot.wood?'Punch the tree: tap the button, or press and hold.':!S.pick?'Cut logs into planks, make sticks, then craft a wood pickaxe.':S.pick<2?'Dig 10 stone for a stone pickaxe.':
- S.depth<6?'Dig to 6 m, where clay starts.':S.depth<12?'Dig to 12 m, where gravel starts.':!S.tot.coal?'Dig to 25 m and look for dark seams.':!S.tot.ore?'Dig to 60 m, where iron starts.':
- !lv('furnace')?'Build a furnace to smelt your iron.':S.pick<3?'Smelt 3 iron ingots for an iron pickaxe.':!S.tot.lead?'Keep mining. Lead now appears.':!S.tot.redstone?'Dig to 120 m, where redstone starts.':!S.tot.gold?'Dig to 150 m, where gold starts.':!lv('cokeoven')?'Craft 27 coke bricks for a coke oven.':!S.tot.coke?'Bake coal into coke in the coke oven.':!lv('blastfurnace')?'Craft 27 blast bricks for a blast furnace.':!S.tot.steel?'Turn iron ingots into steel in the blast furnace.':!lv('heatgen')?'Build a heat generator in Machines.':!lv('crusher')?'Build a crusher to double your ingots.':!lv('efurnace')?'Build an electric furnace.':S.pick<4?'Make 15 steel ingots for a steel pickaxe.':!lv('wind')&&!lv('solar')?'Build a wind turbine or solar panel for power without fuel.':!lv('autoquarry')?'Build a quarry to dig for you.':!lv('treecutter')?'Build a tree cutter to keep the quarry in logs.':!lv('crusher2')?'Upgrade your crusher to get metal from plain stone.':S.depth<300?'Dig to 300 m, where diamonds start.':S.pick<5?'Find 5 diamonds for a diamond pickaxe.':S.depth<400?'Dig to 400 m, where obsidian starts.':S.depth<800?'Reach 800 m with your diamond pickaxe.':'You reached 800 m, the end for now. Keep digging if you like.';
+ S.depth<6?'Dig to 6 m, where clay starts.':S.depth<12?'Dig to 12 m, where gravel starts.':!S.tot.coal?'Dig to 25 m and look for dark seams.':!S.tot.copper?'Dig to 50 m, where copper and tin start.':!S.tot.ore?'Dig to 60 m, where iron starts.':
+ !lv('furnace')?'Build a furnace to smelt your iron.':S.pick<3?'Smelt 3 iron ingots for an iron pickaxe.':!S.tot.redstone?'Dig to 120 m, where redstone starts.':!S.tot.gold?'Dig to 150 m, where gold starts.':!lv('cokeoven')?'Craft 27 coke bricks for a coke oven.':!S.tot.coke?'Bake coal into coke in the coke oven.':!lv('blastfurnace')?'Craft 27 blast bricks for a blast furnace.':!S.tot.steel?'Turn iron ingots into steel in the blast furnace.':!lv('heatgen')?'Build a heat generator in Machines.':!lv('crusher')?'Build a crusher to double your ingots.':!lv('efurnace')?'Build an electric furnace.':!lv('autoquarry')?'Build a quarry to dig for you.':S.pick<4?'Make 15 steel ingots for a steel pickaxe.':!S.tot.lead?'Dig past 200 m, where lead starts.':!lv('wind')&&!lv('solar')?'Build a wind turbine or solar panel for power without fuel.':!lv('treecutter')?'Build a tree cutter to keep the quarry in logs.':!lv('crusher2')?'Upgrade your crusher to get metal from plain stone.':S.depth<300?'Dig to 300 m, where diamonds start.':S.pick<5?'Find 5 diamonds for a diamond pickaxe.':S.depth<400?'Dig to 400 m, where obsidian starts.':S.depth<800?'Reach 800 m with your diamond pickaxe.':'You reached 800 m, the end for now. Keep digging if you like.';
 
 /* ---------- Interface ---------- */
 const TABS=['Craft','Processing','Machines','Upgrades','Settings'];
@@ -305,6 +322,7 @@ $('Processing').innerHTML=Object.entries(MACH).map(([i,M])=>`<section class="mac
 ${M.fuels?.length>1?`<div class="fuel"><span>Fuel</span><div class="many pick" role="group" aria-label="Fuel">${M.fuels.map(k=>`<button data-fu="${k}">${RES[k]}</button>`).join('')}</div></div>`:''}
 ${M.rand?'<p class="note" hidden></p>':''}<div class="many"><button data-op="one">${M.verb} one</button><button data-op="stack"></button></div>
 <div class="many"><button data-op="stop"></button><button data-op="clear">Remove all items</button></div></section>`).join('');
+$('lvs').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}">${l.from}–${l.to} m</button>`).join('');
 $('tabs').innerHTML=TABS.map(g=>`<button role="tab" id="t-${g}" data-t="${g}" aria-controls="${g}"></button>`).join('');
 const card=u=>`<div id="u-${u.id}" hidden>${u.make?`<div class="buy mk">`:`<button class="buy" data-u="${u.id}" data-n="1">`}<b id="n-${u.id}"></b><span>${u.d}</span>${Object.keys(u.c).map(k=>`<em data-k="${k}"></em>`).join('')}${u.make?`<div class="many"><button data-u="${u.id}" data-n="1" aria-describedby="n-${u.id}">Craft 1</button><button data-u="${u.id}" data-n="all" aria-describedby="n-${u.id}">Craft all</button><button data-u="${u.id}" data-n="stop" aria-describedby="n-${u.id}">Stop</button></div></div>`:'</button>'}</div>`;
 $('lists').innerHTML=['Craft','Machines','Upgrades'].map(g=>`<div id="${g}" role="tabpanel" aria-labelledby="t-${g}" hidden><p class="none">Nothing to craft yet. Get a log first.</p><div class="grid">${ITEMS.filter(u=>u.g===g&&!u.barrel).map(card).join('')}</div></div>`).join('');
@@ -318,7 +336,7 @@ const num=n=>+n.toFixed(1);
 function drawHit(e,a){const t=S.t[a],b=BLOCKS[t.k],[bar,n,d]=e.children;
  bar.style.width=Math.min(100,(1-t.hp/b.hp)*100)+'%';
  set(n,a==='woods'?(S.axe?'Chop tree':'Punch tree'):a==='hunt'?'Hunt deer':'Mine '+b.n.toLowerCase());n.style.color=COL[b.give];
- const no=stuck(a);att(e,'aria-disabled',!!no);set(d,no||`${a==='woods'&&tired()?'Tired: ':''}${num(power(a))} damage, ${Math.max(0,Math.ceil(t.hp))} / ${b.hp} left${a==='hunt'||tired()?'':`, ${SWING_ENERGY} energy per hit`}`)}
+ const no=stuck(a);att(e,'aria-disabled',!!no);set(d,no||`${a==='woods'&&tired()?'Tired: ':''}${+power(a).toFixed(2)} damage, ${Math.max(0,Math.ceil(t.hp))} / ${b.hp} left${a==='hunt'||tired()?'':`, ${SWING_ENERGY} energy per hit`}`)}
 function drawWait(e,t,total,c,idle,wait,ready,need){const[bar,n,d]=e.children;bar.style.width=t<0?0:(1-t/total)*100+'%';n.style.color=c;const x=t<0?(need?[idle[0],need]:idle):t>0?wait:ready;set(n,x[0]);set(d,x[1]);att(e,'aria-disabled',t>0||t<0&&!!need)}
 function drawMach(i){const e=$('m-'+i),m=S.m[i],M=MACH[i],on=lv(i),$$=q=>e.querySelector(q);e.hidden=!on;if(!on)return;
  const known=takes(i).filter(k=>S.tot[k]);if(known.length&&!known.includes(m.sel))m.sel=known[0];
@@ -336,7 +354,7 @@ const noPower=()=>S.power<1&&making()+renew()<=0;
 function drawCut(){const C=S.cut,on=lv('treecutter');$('tc').hidden=!on;if(!on)return;
  set($('tct'),`${!C.on?'Stopped.':!space('wood')?'Paused, no room for more logs.':noPower()?'Waiting for power.':'Cutting.'} ${fmt(C.n)} log${C.n===1?'':'s'} cut.`);$('tcb').style.width=C.t*100+'%';set($('tcs'),C.on?'Stop':'Start')}
 function drawDig(){const D=S.dig,on=lv('autoquarry');$('aq').hidden=!on;if(!on)return;
- set($('aqt'),`${!D.on?'Stopped.':!digging()?`Waiting for ${PROP_LOGS} wood logs for supports.`:noPower()?'Waiting for power.':`Digging at ${S.depth} m.`} ${fmt(D.n)} block${D.n===1?'':'s'} dug, supports needed ${D.left<1?'now':`in ${D.left} block${D.left>1?'s':''}`}.`);
+ set($('aqt'),`${!D.on?'Stopped.':!digging()?`Waiting for ${PROP_LOGS} wood logs for supports.`:noPower()?'Waiting for power.':`Digging at ${LEVELS[S.lvl].from} to ${LEVELS[S.lvl].to} m.`} ${fmt(D.n)} block${D.n===1?'':'s'} dug, supports needed ${D.left<1?'now':`in ${D.left} block${D.left>1?'s':''}`}.`);
  $('aqb').style.width=D.t*100+'%';set($('aqs'),D.on?'Stop':'Start')}
 function drawGen(){const e=$('gen'),N=lv('heatgen'),G=S.gen;e.hidden=!N;if(!N)return;const m=making(),r=fuelRoom(),q=x=>e.querySelector(x),left=(G.fuel*GEN_FUEL+G.e)/(GEN_RATE*N);
  set($('pw'),`${fmt(S.power)} / ${fmt(store())} stored, ${S.power>=store()-.5?'full':m+renew()?`making ${num(m+renew())} per second`:'not charging'}${using()?`, using ${using()}`:''}`);$('pb').style.width=S.power/store()*100+'%';
@@ -351,12 +369,12 @@ function draw(){
  drawWait($('bc'),S.cropT,CROP_S,COL.crop,['Plant crops',`${CROP_N} crops in ${CROP_S/60} min`],['Growing',dur(Math.ceil(S.cropT))+' left'],['Harvest',`+${CROP_N} crops`],lv('hoe')?'':'You need a hoe.');
  set($('ev'),`${Math.ceil(S.energy)} / ${MAX_ENERGY}`);$('eb').style.width=S.energy/MAX_ENERGY*100+'%';
  document.querySelectorAll('[data-f]').forEach(e=>{const k=e.dataset.f;set(e.firstChild,`${RES[k]}: ${fmt(S.have[k])}`);att(e,'aria-disabled',S.have[k]<1||S.energy>=MAX_ENERGY)});
- {const at=S.pick&&S.depth>=DEPTH[S.pick],nx=DEPTH.findIndex((d,i)=>i>S.pick&&d>S.depth);$('lim').hidden=!at;if(at)set($('lim'),`Your ${TIER[S.pick].toLowerCase()} pickaxe can't dig any deeper, but you can keep mining here.${nx>0?` ${TIER[nx]} reaches ${DEPTH[nx]} m.`:''}`)}
- set($('pt'),`Next wood beam supports needed ${S.depth+S.prop-S.dug>DEPTH[S.pick]?S.prop-S.dug<1?'now':`in ${S.prop-S.dug} block${S.prop-S.dug>1?'s':''}`:`at ${S.depth+S.prop-S.dug} m`}: ${PROP_LOGS} wood logs (you have ${fmt(S.have.wood)})`);
+ {const at=S.pick&&lowest()&&S.depth>=DEPTH[S.pick],nx=DEPTH.findIndex((d,i)=>i>S.pick&&d>S.depth);$('lim').hidden=!at;if(at)set($('lim'),`Your ${TIER[S.pick].toLowerCase()} pickaxe can't dig any deeper, but you can keep mining here.${nx>0?` ${TIER[nx]} reaches ${DEPTH[nx]} m.`:''}`)}
+ set($('pt'),`Next wood beam supports needed ${!lowest()||S.depth+S.prop-S.dug>DEPTH[S.pick]?S.prop-S.dug<1?'now':`in ${S.prop-S.dug} block${S.prop-S.dug>1?'s':''}`:`at ${S.depth+S.prop-S.dug} m`}: ${PROP_LOGS} wood logs (you have ${fmt(S.have.wood)})`);
  for(const a of['woods','quarry']){const b=$('a-'+a),on=S.at===a;att(b,'aria-selected',on);b.tabIndex=on?0:-1;$('p-'+a).hidden=!on}
  att($('a-quarry'),'aria-disabled',!S.pick);set($('a-quarry'),S.pick?'Underground':'Underground (needs a pickaxe)');
- set($('depth'),`Depth ${fmt(S.depth)} m`);set($('goal'),'Next: '+goal());
- const o=odds();$('odds').hidden=!open('sand');set($('odds'),'Chance per block: '+['stone',...FINDS].filter(k=>o[k]).map(k=>`${RES[BLOCKS[k].give].toLowerCase()} ${Math.round(o[k]*100)}%`).join(', '));
+ set($('depth'),`Depth ${fmt(depthNow())} m`);{const n=deepest();$('lvs').hidden=!n;document.querySelectorAll('[data-l]').forEach(b=>{const i=+b.dataset.l;b.hidden=i>n;att(b,'aria-pressed',i===S.lvl)})}set($('goal'),'Next: '+goal());
+ const o=odds();$('odds').hidden=S.depth<3;set($('odds'),'Chance per block: '+['stone',...FINDS].filter(k=>o[k]).map(k=>`${RES[BLOCKS[k].give].toLowerCase()} ${Math.round(o[k]*100)}%`).join(', '));
  
  const loaded=seen!==S;seen=S;
  for(const g in GROUPS){const c=chest(g),e=$('g-'+g),n=inChest(g);if(loaded)e.open=!S.shut.includes(g);e.hidden=!c;if(c)set(e.querySelector('span'),`${fmt(n)} / ${fmt(c)}${n>=c?' full':''}`)}
@@ -392,6 +410,7 @@ $('eat').onclick=e=>{const b=e.target.closest('[data-f]');if(b)eat(b.dataset.f)}
 $('bk').onchange=e=>{barrelFor=e.target.value;draw()};
 $('toss').onclick=e=>{const n=e.target.dataset?.tw;if(n&&!$('tw').value)say('Choose an item to throw away first.');else if(n)toss($('tw').value,n==='all'?1/0:+n)};$('un').onclick=untoss;
 document.querySelectorAll('[data-g]').forEach(e=>e.ontoggle=()=>{const g=e.dataset.g;S.shut=S.shut.filter(x=>x!==g);if(!e.open)S.shut.push(g)});
+$('lvs').onclick=e=>{const b=e.target.closest('[data-l]');if(b)setLevel(+b.dataset.l)};
 const area=a=>{if(a==='quarry'&&!S.pick){say('You need a wood pickaxe to go underground.');return}held='';S.at=a;draw()};
 $('areas').onclick=e=>{const b=e.target.closest('[data-a]');if(b)area(b.dataset.a)};
 $('areas').onkeydown=e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();area(S.at==='woods'?'quarry':'woods');$('a-'+S.at).focus()};
