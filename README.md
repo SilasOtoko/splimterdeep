@@ -7,8 +7,8 @@ A text-based incremental game about gathering, crafting and machines. You start 
 `factories` is an experiment. `main` has the version without it.
 
 1. Done: machines are built separately, each with its own queue, plus the mechanical press
-2. Next: pipes, so machines keep pulling from storage
-3. Factories: named groups of linked machines
+2. Done: pipes, so a machine can pull a set number of items from storage
+3. Next: factories, named groups of linked machines
 4. Machines that triple and quadruple ore
 
 It saves under `splinterdeep-factories-v1`, so it never changes a save from `main`.
