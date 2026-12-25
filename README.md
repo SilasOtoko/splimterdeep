@@ -19,11 +19,11 @@ Open `index.html` in a browser. There is no build step and nothing to install.
 
 ## What's in it
 
-- **Surface:** chop trees, hunt, fish and grow crops. Food restores the energy that chopping and mining use.
-- **Underground:** each pickaxe breaks new ores and digs deeper: wood 50 m, stone 100 m, iron 200 m, steel 400 m, diamond 800 m. Tunnels need wood supports every 10 blocks.
+- **Surface:** chop trees, hunt, fish and grow crops. Food restores the energy that chopping and mining use. One task (chop, mine or fish) can run by itself, slower than by hand. Hunting is always by hand.
+- **Underground:** each pickaxe breaks new ores and digs deeper: wood 50 m, stone 200 m, iron 500 m, steel 800 m, diamond 1400 m. Tunnels need wood supports every 10 blocks. Each pickaxe opens a depth level with its own mix of ores (`LEVELS` in the code), and you choose which level to mine.
 - **Processing:** furnace, coke oven and blast furnace for ingots, coal coke and steel, then crushers, electric furnaces and mechanical presses. Advanced crushers also get nuggets, flint, redstone and dusts from plain stone, gravel and sand.
 - **Machines:** wire, coils, circuits and casings, powered by heat generators, wind turbines and solar panels. They run a quarry and a tree cutter.
-- **Storage:** a small shared backpack, cheap barrels that each hold a lot of one item, and chests that hold a mix from one group of items (`GROUPS` in the code).
+- **Storage:** a small shared backpack, cheap barrels that each hold a lot of one item and upgrade to iron, gold and diamond, and chests, upgraded through the same tiers, that hold a mix from one group of items (`GROUPS` in the code).
 
 Machines, crafting, fishing and crops keep going while the game is closed, for up to 8 hours.
 
@@ -56,6 +56,6 @@ One of the endgame goals is to go to space. What happens there is still undecide
 ## Ideas for later
 
 - A quarry filter
-- Batteries, which would give lead a use
-- Uses for obsidian, and something new between 400 and 800 m
+- Batteries
+- Uses for obsidian, and something new between 800 and 1400 m
 - A prestige system
