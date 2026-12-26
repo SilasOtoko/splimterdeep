@@ -153,12 +153,12 @@ const ITEMS=[
  ...Object.keys(RES).map(k=>({id:'barrel-'+k,g:'Craft',barrel:k,n:'Barrel for '+RES[k].toLowerCase(),d:`Holds ${BARREL} ${RES[k].toLowerCase()} and nothing else, so it takes no room anywhere else.`,c:{plank:24},max:1,tool:1,see:()=>barrelFor===k})),
  ...Object.keys(RES).flatMap(k=>TIERS.map((t,i)=>({id:tierId(t.id,k),g:'Upgrades',tier:k,n:`${t.n} barrel for ${RES[k].toLowerCase()}`,d:`Upgrades your ${i?TIERS[i-1].n.toLowerCase():'wooden'} barrel to hold ${t.holds} instead of ${i?TIERS[i-1].holds:BARREL}.`,c:t.c,max:1,see:s=>tierFor===k&&lv(tierId(t.id,k))<lv(tierId(t.from,k))}))),
  {id:'pipes',g:'Upgrades',n:'Pipes',d:'Connects your machines and heat generators to your storage. Tell a machine how many items to pull, and it keeps loading itself until they are done.',c:{copperbar:16,ingot:8,circuit:2},max:1,tool:1,see:s=>s.tot.redstone},
- {id:'pick2',g:'Upgrades',n:'Stone pickaxe',d:'Hits 25% harder than wood, breaks copper, tin and iron, and digs down to 200 m.',c:{stone:10,stick:2},see:s=>s.pick>0&&s.tot.stone,pick:2},
- {id:'axe2',g:'Upgrades',n:'Stone axe',d:'Hits 25% harder than the wood axe.',c:{stone:14,stick:4},see:s=>s.axe>0&&s.pick>1,axe:2},
- {id:'pick3',g:'Upgrades',n:'Iron pickaxe',d:'Hits 25% harder than stone, breaks redstone and gold, and digs down to 500 m.',c:{ingot:3,stick:2},see:s=>s.tot.ore&&s.pick>1,pick:3},
+ {id:'pick2',g:'Upgrades',n:'Stone pickaxe',d:'Hits 25% harder than wood, breaks copper, tin and iron, and digs down to 200 m.',c:{stone:10,stick:2},see:s=>s.pick>0,pick:2},
+ {id:'axe2',g:'Upgrades',n:'Stone axe',d:'Hits 25% harder than the wood axe.',c:{stone:14,stick:4},see:s=>s.axe>0,axe:2},
+ {id:'pick3',g:'Upgrades',n:'Iron pickaxe',d:'Hits 25% harder than stone, breaks redstone and gold, and digs down to 500 m.',c:{ingot:3,stick:2},see:s=>s.pick>1,pick:3},
  {id:'pick4',g:'Upgrades',n:'Steel pickaxe',d:'Hits 25% harder than iron, breaks lead and diamond, and digs down to 800 m.',c:{steel:15,stick:2},see:s=>(s.tot.steel||s.up.blastfurnace)&&s.pick>2,pick:4},
  {id:'pick5',g:'Upgrades',n:'Diamond pickaxe',d:'Hits 25% harder than steel, breaks obsidian, and digs down to 1400 m.',c:{diamond:5,stick:2},see:s=>s.pick>3,pick:5},
- {id:'axe3',g:'Upgrades',n:'Iron axe',d:'Hits 25% harder than the stone axe.',c:{ingot:3,stick:4},see:s=>s.tot.ingot&&s.axe>1,axe:3}];
+ {id:'axe3',g:'Upgrades',n:'Iron axe',d:'Hits 25% harder than the stone axe.',c:{ingot:3,stick:4},see:s=>s.axe>1,axe:3}];
 
 const FOOD={crop:10,fish:20,meat:25}; // energy each one gives
 // Machines work through a queue, first in, first out. make = input -> output, fuels = what it can burn, per = items one piece of fuel smelts (1 if left out), s = seconds per item, power = power per second while running, out = how many each item makes (amt = exceptions), need = items used at a time, rand = inputs with a random result, tell = show the recipe
