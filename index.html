@@ -24,7 +24,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:bas
 .note{font-size:13px;color:var(--dim);margin-top:8px}
 .mach summary{cursor:pointer;line-height:32px}.mach summary span{color:var(--dim)}details.mach:not([open]){padding-block:4px}.mach{margin-top:12px;border:1px solid var(--line);border-radius:4px;padding:10px 12px 12px}
 .bar{height:8px;background:#333;margin:6px 0 10px}.fb{display:block;height:100%;background:#f58f5c}
-.pick{flex-wrap:wrap}.pick button{padding:6px 9px;flex:1 0 auto!important}#gen,#tc,#aq{margin-bottom:8px}#rn+h2{margin-top:14px}.mach .bar+h2{margin-top:14px}.fuel{display:flex;align-items:center;gap:12px;margin-top:8px}.fuel .many{flex:1;margin:0}.pick button{border-color:var(--line)}.pick [aria-pressed=true]{background:var(--ink);color:#111}#eb{display:block;height:100%;background:#e8c64a}#en{margin-bottom:16px}#eat button{border-color:var(--line);line-height:1.3;font-size:14px;padding:5px;flex:1 1 0}#food{margin-top:16px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}#au{margin-bottom:16px}#aut{margin-top:6px}.pipe{margin-top:10px;font-size:14px}.pull{display:flex;gap:6px;margin-top:4px}.pull input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;color:inherit;background:#000;border:1px solid var(--line);border-radius:4px;padding:6px 10px}.pipe>button{margin-top:6px;width:100%}#lvs{margin:0 0 10px}#pt,#lim{margin:0 0 8px}
+.pick{flex-wrap:wrap}.pick button{padding:6px 9px;flex:1 0 auto!important}#gen,#tc,#aq{margin-bottom:8px}#rn+h2{margin-top:14px}.mach .bar+h2{margin-top:14px}.fuel{display:flex;align-items:center;gap:12px;margin-top:8px}.fuel .many{flex:1;margin:0}.pick button{border-color:var(--line)}.pick [aria-pressed=true]{background:var(--ink);color:#111}#eb{display:block;height:100%;background:#e8c64a}#en{margin-bottom:16px}#eat button{border-color:var(--line);line-height:1.3;font-size:14px;padding:5px;flex:1 1 0}#food{margin-top:16px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}#au{margin-bottom:16px}#aut{margin-top:6px}.line{list-style:none;margin:10px 0 0;padding:0}.line li{border-top:1px solid #303030;padding:8px 0 0}.line p{font-size:14px;color:#d2d2d2}.line .bar{margin:6px 0 8px;height:5px}.line .many{margin:0 0 8px}.line .many button{border-color:var(--line)}.set{margin-top:8px}.set>summary{font-size:14px;line-height:44px;color:inherit}.pull select{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:4px;padding:6px 10px}.set>button{width:100%;margin-top:12px}.pipe{margin-top:10px;font-size:14px}.pull{display:flex;gap:6px;margin-top:4px}.pull input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;color:inherit;background:#000;border:1px solid var(--line);border-radius:4px;padding:6px 10px}.pipe>button{margin-top:6px;width:100%}#lvs{margin:0 0 10px}#pt,#lim{margin:0 0 8px}
 #tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px;margin:20px 0 12px}
 #tabs button{flex:1 0 auto;padding:6px;font-size:13px}#tabs [aria-selected=true],#areas [aria-selected=true]{background:var(--ink);color:#111;border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
@@ -50,6 +50,8 @@ textarea{display:block;width:100%;height:84px;background:#000;border:1px solid v
 <div id="tabs" role="tablist" aria-label="Menus"></div>
 <div id="lists"></div>
 <div id="Processing" role="tabpanel" aria-labelledby="t-Processing" hidden></div>
+<div id="Factories" role="tabpanel" aria-labelledby="t-Factories" hidden><p class="note" id="fi">A factory links machines you own. Each machine passes what it makes to the next one that can use it, and the rest goes to storage.</p><div id="fl"></div>
+<section class="mach pipe"><h2>New factory</h2><label for="nf">Name</label><div class="pull"><input id="nf" maxlength="24" autocomplete="off"><button id="nfb">Create</button></div></section></div>
 <div id="Settings" role="tabpanel" aria-labelledby="t-Settings" hidden>
 <p>The game saves itself in this browser. Copy the save code to move it to another device.</p>
 <label for="code">Save code</label><textarea id="code" spellcheck="false"></textarea>
@@ -185,7 +187,7 @@ const $=i=>document.getElementById(i), KEY='splinterdeep-factories-v1', OLD_KEY=
 const zero=()=>Object.fromEntries(Object.keys(RES).map(k=>[k,0]));
 // The one task that runs by itself. by hand is a swing every SWING_MS, on auto every AUTO_S seconds
 const AUTO={woods:{n:'Chop',ing:'chopping',can:()=>S.axe>0},quarry:{n:'Mine',ing:'mining',can:()=>S.pick>0},fish:{n:'Fish',ing:'fishing',can:()=>lv('pole')>0}};
-const fresh=()=>({v:5,nid:1,scale:2,lvl:0,shut:[],dig:{on:true,t:0,left:0,n:0},cut:{on:true,t:0,n:0},power:0,clock:0,gen:{fuel:0,e:0,on:true,fu:'coal',pull:null},energy:MAX_ENERGY,prop:PROP_EVERY,dug:0,auto:'',autoT:0,fishT:-1,fishW:12,cropT:-1,at:'woods',have:zero(),tot:zero(),up:{},pick:0,axe:0,depth:0,tab:'Craft',jobs:{},m:[],t:{woods:{k:'tree',hp:24},quarry:{k:'stone',hp:24},hunt:{k:'deer',hp:60}},time:Date.now()});
+const fresh=()=>({v:5,nid:1,fac:[],fid:1,scale:2,lvl:0,shut:[],dig:{on:true,t:0,left:0,n:0},cut:{on:true,t:0,n:0},power:0,clock:0,gen:{fuel:0,e:0,on:true,fu:'coal',pull:null},energy:MAX_ENERGY,prop:PROP_EVERY,dug:0,auto:'',autoT:0,fishT:-1,fishW:12,cropT:-1,at:'woods',have:zero(),tot:zero(),up:{},pick:0,axe:0,depth:0,tab:'Craft',jobs:{},m:[],t:{woods:{k:'tree',hp:24},quarry:{k:'stone',hp:24},hunt:{k:'deer',hp:60}},time:Date.now()});
 let S=fresh(), held='', last=0, wiped=0;
 const lv=i=>S.up[i]||0;
 const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;const r={...f,...o,have:{...f.have,...o.have},tot:{...f.tot,...o.tot},up:Object.fromEntries(Object.entries(o.up||{}).filter(([k])=>ITEMS.some(u=>u.id===k)).map(([k,n])=>[k,Math.min(n,ITEMS.find(u=>u.id===k).max||n)])),t:{...f.t,...o.t}};
@@ -202,7 +204,13 @@ const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;const r={...f,.
  const ids=new Set();let nid=1;for(const x of list)if(Number.isInteger(x.id)&&x.id>0&&!ids.has(x.id))ids.add(x.id),nid=Math.max(nid,x.id+1);else x.id=0;
  r.m=list.map(x=>{const M=MACH[x.k],mk={...M.make,...M.rand},q=(Array.isArray(x.q)?x.q:[]).filter(e=>e&&Object.hasOwn(mk,e.k)&&e.n>=1).map(e=>({k:e.k,n:Math.floor(e.n)}));
   const h=typeof x.heat==='object'?Object.values(x.heat||{}).reduce((a,n)=>a+n,0):x.heat; // was kept per fuel in older saves
-  const y=x.pull;return{pull:y&&Object.hasOwn(mk,y.k)&&y.n>=1&&y.n<=1e9?{k:y.k,n:Math.floor(y.n)}:null,id:x.id||nid++,k:x.k,q,heat:h>0&&h<1e6?Math.floor(h):0,on:x.on!==false||!q.length,shut:x.shut===true,fu:M.fuels?.includes(x.fu)?x.fu:M.fuels?.[0]||'',sel:Object.hasOwn(mk,x.sel)?x.sel:Object.keys(mk)[0],t:q.length&&x.t>=0&&x.t<1?x.t:0}});
+  const y=x.pull;const buf={};for(const k in mk){const n=Math.floor(x.buf?.[k]);if(n>0&&n<=1e4)buf[k]=n}
+  return{buf,pull:y&&Object.hasOwn(mk,y.k)&&y.n>=1&&y.n<=1e9?{k:y.k,n:Math.floor(y.n)}:null,id:x.id||nid++,k:x.k,q,heat:h>0&&h<1e6?Math.floor(h):0,on:x.on!==false||!q.length,shut:x.shut===true,fu:M.fuels?.includes(x.fu)?x.fu:M.fuels?.[0]||'',sel:Object.hasOwn(mk,x.sel)?x.sel:Object.keys(mk)[0],t:q.length&&x.t>=0&&x.t<1?x.t:0}});
+ // fac = factories, each an ordered list of machine ids. A machine can only be in one
+ {const used=new Set();let fid=1;r.fac=(Array.isArray(o.fac)?o.fac:[]).filter(x=>x&&Array.isArray(x.ms)).slice(0,99).map(x=>{const ms=x.ms.filter(i=>r.m.some(m=>m.id===i)&&!used.has(i)&&used.add(i));
+   return{id:fid++,n:String(x.n||'').trim().slice(0,24)||'Factory '+(fid-1),ms,on:x.on!==false,shut:x.shut===true}});r.fid=Math.max(fid,Number.isInteger(o.fid)&&o.fid<1e9?o.fid:1);
+  for(const x of r.fac)for(const i of x.ms)r.m.find(m=>m.id===i).on=x.on;
+  for(const m of r.m)if(!used.has(m.id)){for(const k in m.buf)r.have[k]+=m.buf[k];m.buf={}}}
  r.nid=nid;for(const k in MACH){const n=r.m.filter(m=>m.k===k).length;if(n)r.up[k]=n;else delete r.up[k]}
  {const x=o.dig||{},ok=(n,m)=>n>0&&n<=m?n:0;r.dig={on:x.on!==false,t:ok(x.t,1),left:Math.floor(ok(x.left,PROP_EVERY)),n:Math.floor(ok(x.n,1e12))};const y=o.cut||{};r.cut={on:y.on!==false,t:ok(y.t,1),n:Math.floor(ok(y.n,1e12))}}
  {const x=o.gen||{},ok=(n,m)=>n>0&&n<=m?n:0;r.gen={fuel:Math.floor(ok(x.fuel,1e6)),e:Math.min(GEN_FUEL,ok(x.e,1e6)),on:x.on!==false,fu:x.fu==='charcoal'?'charcoal':'coal',pull:['coal','charcoal'].includes(x.pull?.k)&&x.pull.n>=1&&x.pull.n<=1e9?{k:x.pull.k,n:Math.floor(x.pull.n)}:null};r.power=Math.max(0,r.power)}
@@ -232,7 +240,7 @@ const can=(u,n=1)=>Object.entries(cost(u)).every(([k,c])=>S.have[k]>=c*n);
 // Each recipe has one job: n batches still to make, t = progress on the current one
 const busy=u=>S.jobs[u.id]?.n||0, secs=u=>u.make?CRAFT_S:TOOL_S;
 const most=u=>Math.max(0,Math.min(...Object.entries(cost(u)).map(([k,c])=>Math.floor(S.have[k]/c))));
-const owned=u=>u.pick?S.pick>=u.pick:u.axe?S.axe>=u.axe:u.max?lv(u.id)>=u.max:false;
+const owned=u=>u.pick?S.pick>=u.pick:u.axe?S.axe>=u.axe:u.max?lv(u.id)>=u.max&&(!MACH[u.id]||spare(u.id)):false;
 // Things handed back to you may go over the limit, so nothing is lost
 const chest=g=>lv('chest-'+g)?CHESTS.reduce((a,t)=>lv(t.id+'-'+g)?t.holds:a,CHEST):0; // room in total, or 0 without a chest
 // A gold barrel also counts as iron, so the tiers add up
@@ -308,8 +316,29 @@ const cutting=()=>lv('treecutter')&&S.cut.on&&space('wood')>0;
 const kind=m=>MACH[m.k], pid=m=>'m'+m.id, needs=m=>kind(m).need||1;
 const takes=m=>[...Object.keys(kind(m).make),...Object.keys(kind(m).rand||{})]; // what it can be loaded with
 const gives=(m,k)=>kind(m).make[k]?[[kind(m).make[k],100,kind(m).amt?.[k]??kind(m).out??1]]:kind(m).rand[k];
-const blocked=m=>m.q.length>0&&gives(m,m.q[0].k).every(([o,,n])=>space(o)<n); // no room for anything it could make
-function addMach(k){const M=MACH[k],order=Object.keys(MACH);S.m.push({id:S.nid++,k,q:[],pull:null,heat:0,on:true,shut:false,fu:M.fuels?.[0]||'',sel:Object.keys(M.make)[0],t:0});
+// Factories: what a machine makes goes to the next machine in line that can use it, and to storage if none can. m.buf = items passed to it and not loaded yet
+const facOf=m=>S.fac.find(f=>f.ms.includes(m.id)), crew=f=>f.ms.map(i=>S.m.find(m=>m.id===i)), free=()=>S.m.filter(m=>!facOf(m));
+const spare=k=>free().some(m=>m.k===k); // one-time machines can be built again once every one of them is in a factory
+const nextFor=(m,o)=>{const f=facOf(m);return f&&crew(f).slice(f.ms.indexOf(m.id)+1).find(x=>takes(x).includes(o))};
+const roomOut=(m,o)=>{const d=nextFor(m,o);return d?Math.max(0,STACK-(d.buf[o]||0)):space(o)};
+const behind=m=>m.q.length?gives(m,m.q[0].k).filter(([o,,n])=>roomOut(m,o)<n).map(([o])=>nextFor(m,o)).find(Boolean):null; // the full machine it is waiting for
+const blocked=m=>m.q.length>0&&(!!behind(m)||gives(m,m.q[0].k).every(([o,,n])=>roomOut(m,o)<n)); // no room for anything it could make
+let passed={}; // first finds that never reached storage, left out of the away report
+function send(m,o,n){const d=nextFor(m,o);if(!d)return gain(o,n);d.buf[o]=(d.buf[o]||0)+n;if(S.tot[o])return false;S.tot[o]=n;passed[o]=n;return true}
+// Loads what was passed to it, biggest pile first
+function feed(m){if(!m.on||!facOf(m))return;const F=kind(m).fuels;if(F&&S.have[m.fu]<1)m.fu=F.find(k=>S.have[k]>0)||m.fu;
+ for(const k of Object.keys(m.buf).sort((a,b)=>m.buf[b]-m.buf[a])){const n=room(m,k,m.buf);if(n>0)put(m,k,n,m.buf);if(!m.buf[k])delete m.buf[k]}}
+const starved=m=>{const f=fuel(m);return !!f&&!m.q.length&&m.heat<1&&S.have[f]<1&&Object.values(m.buf).some(n=>n>=needs(m))}; // has work but no fuel
+function setFac(f,on){f.on=on;for(const m of crew(f))m.on=on}
+function newFac(n){const id=S.fid++;S.fac.push({id,n:n.trim().slice(0,24)||'Factory '+id,ms:[],on:true,shut:false});say(`${S.fac.at(-1).n} made. Add some machines to it.`);save();draw();return id}
+function join(f,m){if(!m||facOf(m))return;m.pull=null;m.on=f.on;f.ms.push(m.id);say(`${title(m)} is now in ${f.n}.`);save();draw()}
+function leave(f,m){f.ms=f.ms.filter(i=>i!==m.id);m.pull=null;m.on=true;for(const k in m.buf)S.have[k]+=m.buf[k];m.buf={}}
+function moveUp(f,m){const i=f.ms.indexOf(m.id);if(i<1)return;const first=crew(f)[0];if(i===1&&first.pull){first.pull=null;say('Order cancelled, because a different machine is first now.')}[f.ms[i-1],f.ms[i]]=[f.ms[i],f.ms[i-1]];save();draw()}
+function closeFac(f){for(const m of crew(f))leave(f,m);S.fac=S.fac.filter(x=>x!==f);say(`${f.n} is gone. Its machines are free again.`);save();draw()}
+// Follows item k down the line: what reaches each machine, and what ends up in storage
+function route(f,k){const ms=crew(f),at=ms.map(()=>new Set()),out=new Set();if(ms[0])at[0].add(k);
+ ms.forEach((m,i)=>{for(const x of at[i])if(takes(m).includes(x))for(const[o]of gives(m,x)){const d=nextFor(m,o);d?at[ms.indexOf(d)].add(o):out.add(o)}});return{at,out}}
+function addMach(k){const M=MACH[k],order=Object.keys(MACH);S.m.push({id:S.nid++,k,q:[],buf:{},pull:null,heat:0,on:true,shut:false,fu:M.fuels?.[0]||'',sel:Object.keys(M.make)[0],t:0});
  S.m.sort((a,b)=>order.indexOf(a.k)-order.indexOf(b.k)||a.id-b.id)}
 const title=m=>{const same=S.m.filter(x=>x.k===m.k);return kind(m).n+(same.length>1?' '+(same.indexOf(m)+1):'')};
 const sift=k=>{let x=Math.random()*100;return SIFT[k].find(([,p])=>(x-=p)<0)};
@@ -332,33 +361,35 @@ function tick(dt,closed){
  autoRun(dt,closed);
  if(S.cropT>0&&(S.cropT=Math.max(0,S.cropT-dt))===0)say('Your crops are ready to harvest.');
  for(const u of ITEMS){const j=S.jobs[u.id];if(!j)continue;const fit=u.make?Math.floor(space(u.id)/u.make):1/0;j.t+=dt/secs(u);const n=Math.min(j.n,fit,Math.floor(j.t));if(n){j.n-=n;j.t-=n}if(j.t>=1)j.t=.9999;if(!n)continue;if(!j.n)delete S.jobs[u.id];finish(u,n)}
- S.m.forEach(pull);pullGen();
+ S.m.forEach(feed);S.m.forEach(pull);pullGen();
  {const need=using()*dt;ration=need>S.power?S.power/need:1}
  for(const m of S.m){const q=m.q,M=kind(m);if(!q.length||!m.on||blocked(m))continue;let w=dt;if(M.power)w=draws(Math.min(dt,(inside(m)-m.t)*M.s),M.power,pid(m));
   m.t+=w/M.s+(M.power?1e-9:0);let n=Math.floor(m.t);
-  while(n>0&&q.length&&!blocked(m)){const k=q[0].k,g=gives(m,k),sure=!!M.make[k],c=sure?Math.min(n,q[0].n,Math.floor(space(g[0][0])/g[0][2])):1;q[0].n-=c;n-=c;m.t-=c;if(!q[0].n)q.shift();const got=sure?g[0]:sift(k);if(got&&gain(got[0],got[2]*c)&&FIRST[got[0]])say(FIRST[got[0]])}
+  while(n>0&&q.length&&!blocked(m)){const k=q[0].k,g=gives(m,k),sure=!!M.make[k],c=sure?Math.min(n,q[0].n,Math.floor(roomOut(m,g[0][0])/g[0][2])):1;q[0].n-=c;n-=c;m.t-=c;if(!q[0].n)q.shift();const got=sure?g[0]:sift(k);if(got&&send(m,got[0],got[2]*c)&&FIRST[got[0]])say(FIRST[got[0]])}
   if(!q.length)m.t=0;else if(m.t>=1)m.t=.9999}
  cut(dt);dig(dt)}
 const inside=(m,k)=>m.q.reduce((a,e)=>a+(!k||e.k===k?e.n:0),0), cap=m=>Math.floor(STACK/needs(m));
 const fuel=m=>fuelOf(m.k,m.sel,m.fu);
 // heat = how many more items the fuel already inside can smelt
 const burn=(m,n)=>fuel(m)?Math.max(0,Math.ceil((n-m.heat)/perFuel(m.k))):0; // pieces of fuel to add for n more items
-const room=(m,k=m.sel)=>{const f=fuel(m);let n=Math.min(cap(m)-inside(m),Math.floor(S.have[k]/needs(m)));
- while(n>0&&burn(m,n)+(f===k?n:0)>S.have[f||k])n--;return Math.max(0,n)}; // the coke oven can bake and burn the same coal
+const room=(m,k=m.sel,from=S.have)=>{const f=fuel(m);let n=Math.min(cap(m)-inside(m),Math.floor(from[k]/needs(m)));
+ while(n>0&&(f?burn(m,n)+(f===k&&from===S.have?n:0)>S.have[f]:false))n--;return Math.max(0,n)}; // the coke oven can bake and burn the same coal
 // Moves n jobs' worth of k, and the fuel for them, from storage into the machine
-function put(m,k,n){const f=fuel(m);if(f){const u=burn(m,n);S.have[f]-=u;m.heat+=u*perFuel(m.k)-n}
- S.have[k]-=n*needs(m);const l=m.q.at(-1);if(l&&l.k===k)l.n+=n;else m.q.push({k,n})}
+function put(m,k,n,from=S.have){const f=fuel(m);if(f){const u=burn(m,n);S.have[f]-=u;m.heat+=u*perFuel(m.k)-n}
+ from[k]-=n*needs(m);const l=m.q.at(-1);if(l&&l.k===k)l.n+=n;else m.q.push({k,n})}
 // Pipes: m.pull = {k, n} is an order for n more items of k, loaded whenever there is room and something to pull
 function pull(m){const o=m.pull;if(!o||!m.on)return;const n=Math.min(Math.floor(o.n/needs(m)),room(m,o.k));if(n<1)return;put(m,o.k,n);o.n-=n*needs(m);if(o.n<needs(m))m.pull=null}
 const pullWait=m=>{const o=m.pull,f=fuel(m);return !o?'':S.have[o.k]<needs(m)?RES[o.k].toLowerCase():f&&m.heat<1&&S.have[f]<(f===o.k?2:1)?RES[f].toLowerCase():''}; // what an order is waiting for
 function order(m,v){const x=needs(m),n=Math.floor(+v/x)*x;if(!(n>=1&&n<=1e9)){say(x>1&&+v>0?`Enter at least ${x}.`:'Enter how many items to pull.');return}
- m.pull={k:m.sel,n};m.on=true;say(`${title(m)} will pull ${fmt(n)} ${RES[m.sel].toLowerCase()}.`);pull(m);save();draw()}
+ m.pull={k:m.sel,n};const f=facOf(m);if(f)setFac(f,true);m.on=true;say(`${f?f.n:title(m)} will pull ${fmt(n)} ${RES[m.sel].toLowerCase()}.`);pull(m);save();draw()}
 function load(m,n){const k=m.sel,f=fuel(m);n=Math.min(n,room(m));
  if(n<1){say(inside(m)>=cap(m)?`${title(m)} is full.`:`You need ${needs(m)>1?needs(m)+' ':f===k?'more ':''}${RES[k].toLowerCase()}${f&&f!==k?' and '+RES[f].toLowerCase():''} for that.`);return}
  put(m,k,n);save();draw()}
 function toggle(m){if(!m.q.length&&!m.pull)return;m.on=!m.on;say(`${title(m)} ${m.on?'started':'stopped'}.`);save();draw()}
-function clear(m){if(m.on||!m.q.length)return;m.pull=null;const out={};for(const e of m.q){const n=e.n*needs(m);S.have[e.k]+=n;out[e.k]=(out[e.k]||0)+n;if(kind(m).fuels)m.heat+=e.n}
- m.q=[];m.t=0;m.on=true;say(`Removed ${Object.entries(out).map(([k,n])=>n+' '+RES[k].toLowerCase()).join(', ')}.${kind(m).fuels?' The fuel stays inside.':''}`);save();draw()}
+function unload(m,out={}){const back=(k,n)=>{S.have[k]+=n;out[k]=(out[k]||0)+n};m.pull=null;for(const e of m.q){back(e.k,e.n*needs(m));if(kind(m).fuels)m.heat+=e.n}for(const k in m.buf)back(k,m.buf[k]);m.q=[];m.buf={};m.t=0;return out}
+const listed=out=>Object.entries(out).map(([k,n])=>fmt(n)+' '+RES[k].toLowerCase()).join(', ');
+function clearFac(f){if(f.on)return;const out={};for(const m of crew(f))unload(m,out);say(Object.keys(out).length?`Took out ${listed(out)}. Any fuel stays inside.`:'There was nothing to take out.');save();draw()}
+function clear(m){if(m.on||!m.q.length)return;const out=unload(m);m.on=true;say(`Removed ${listed(out)}.${kind(m).fuels?' The fuel stays inside.':''}`);save();draw()}
 function buy(u,n=1){if(owned(u)||!u.make&&busy(u))return;
  if(n<1||!can(u,n)){say('You need more materials for that.');return}
  for(const[k,c]of Object.entries(cost(u)))S.have[k]-=c*n;
@@ -366,12 +397,12 @@ function buy(u,n=1){if(owned(u)||!u.make&&busy(u))return;
 function finish(u,n){
  if(u.make){gain(u.id,u.make*n);if(!busy(u))say(RES[u.id]+' finished.')}
  else if(u.pick||u.axe){if(u.pick)follow(()=>S.pick=Math.max(S.pick,u.pick));else S.axe=Math.max(S.axe,u.axe);say(u.id==='pick1'?'Wood pickaxe made. You can go underground now.':u.n+' made.')}
- else{for(const x of ITEMS)if(x.only===u.id)stop(x);S.up[u.id]=Math.min(u.max||1/0,lv(u.id)+1);if(MACH[u.id])addMach(u.id);say(u.n+(u.tool?' made.':' built.'))}
+ else{for(const x of ITEMS)if(x.only===u.id)stop(x);S.up[u.id]=Math.min(u.max||1/0,lv(u.id)+1);if(MACH[u.id]){addMach(u.id);S.up[u.id]=S.m.filter(m=>m.k===u.id).length}say(u.n+(u.tool?' made.':' built.'))}
  save()}
 function stop(u){const n=busy(u);if(!n)return;for(const[k,c]of Object.entries(cost(u)))S.have[k]+=c*n;delete S.jobs[u.id];say('Stopped. Unused materials are back.');save();draw()}
 // Things that need the player's attention, by kind
 function problems(){const p={},names=[],low=k=>RES[k].toLowerCase(),is=(id,p)=>(share[id]??1)<.97;
- for(const m of S.m){const M=kind(m);if(!m.q.length||!m.on)continue;
+ for(const m of S.m){const M=kind(m);if(starved(m)&&m.on)p['pull-'+m.id]=`${title(m)} needs ${low(fuel(m))}.`;if(!m.q.length||!m.on||behind(m))continue;
   if(blocked(m))p['room-'+m.id]=`${title(m)} is waiting for room for ${gives(m,m.q[0].k).map(g=>low(g[0])).join(' or ')}.`;else if(M.power&&is(pid(m)))names.push(title(m).toLowerCase())}
  for(const m of S.m){const f=fuel(m);if(m.on&&m.pull&&!m.q.length&&f&&pullWait(m)===RES[f].toLowerCase()&&m.pull.k!==f)p['pull-'+m.id]=`${title(m)} needs ${RES[f].toLowerCase()} for its order.`}
  if(cutting()&&is('cut'))names.push('tree cutter');if(digging()&&is('dig'))names.push('quarry');
@@ -395,10 +426,10 @@ function drawProblems(fresh){const now=Date.now(),p=problems();if(fresh)alerts={
  const news=on.filter(a=>!a.told);if(news.length){news.forEach(a=>a.told=true);$('heard').textContent=news.map(a=>a.text).join(' ')}} // screen readers hear each problem once
 const goal=()=>!S.tot.wood?'Punch the tree: tap the button, or press and hold.':!S.pick?'Cut logs into planks, make sticks, then craft a wood pickaxe.':S.pick<2?'Dig 10 stone for a stone pickaxe.':
  S.depth<6?'Dig to 6 m, where clay starts.':S.depth<12?'Dig to 12 m, where gravel starts.':!S.tot.coal?'Dig to 25 m and look for dark seams.':!S.tot.copper?'Dig to 50 m, where copper and tin start.':!S.tot.ore?'Dig to 60 m, where iron starts.':
- !lv('furnace')?'Build a furnace to smelt your iron.':S.pick<3?'Smelt 3 iron ingots for an iron pickaxe.':!S.tot.redstone?'Dig to 225 m, where redstone starts.':!S.tot.gold?'Dig to 300 m, where gold starts.':!lv('cokeoven')?'Craft 27 coke bricks for a coke oven.':!S.tot.coke?'Bake coal into coke in the coke oven.':!lv('blastfurnace')?'Craft 27 blast bricks for a blast furnace.':!S.tot.steel?'Turn iron ingots into steel in the blast furnace.':!lv('heatgen')?'Build a heat generator in Machines.':!lv('crusher')?'Build a crusher to double your ingots.':!lv('efurnace')?'Build an electric furnace.':!lv('pipes')?'Make pipes so your machines can load themselves.':!lv('autoquarry')?'Build a quarry to dig for you.':S.pick<4?'Make 15 steel ingots for a steel pickaxe.':!S.tot.lead?'Dig past 500 m, where lead starts.':!lv('wind')&&!lv('solar')?'Build a wind turbine or solar panel for power without fuel.':!lv('treecutter')?'Build a tree cutter to keep the quarry in logs.':!lv('advcrusher')?'Build an advanced crusher to get metal from plain stone.':!lv('press')?'Build a mechanical press to turn nuggets into ingots.':S.depth<650?'Dig to 650 m, where diamonds start.':S.pick<5?'Find 5 diamonds for a diamond pickaxe.':S.depth<800?'Dig to 800 m, where obsidian starts.':S.depth<1400?'Reach 1400 m with your diamond pickaxe.':'You reached 1400 m, the end for now. Keep digging if you like.';
+ !lv('furnace')?'Build a furnace to smelt your iron.':S.pick<3?'Smelt 3 iron ingots for an iron pickaxe.':!S.tot.redstone?'Dig to 225 m, where redstone starts.':!S.tot.gold?'Dig to 300 m, where gold starts.':!lv('cokeoven')?'Craft 27 coke bricks for a coke oven.':!S.tot.coke?'Bake coal into coke in the coke oven.':!lv('blastfurnace')?'Craft 27 blast bricks for a blast furnace.':!S.tot.steel?'Turn iron ingots into steel in the blast furnace.':!lv('heatgen')?'Build a heat generator in Machines.':!lv('crusher')?'Build a crusher to double your ingots.':!lv('efurnace')?'Build an electric furnace.':!lv('pipes')?'Make pipes so your machines can load themselves.':S.fid<2&&S.m.length>1?'Link two machines in the Factories tab.':!lv('autoquarry')?'Build a quarry to dig for you.':S.pick<4?'Make 15 steel ingots for a steel pickaxe.':!S.tot.lead?'Dig past 500 m, where lead starts.':!lv('wind')&&!lv('solar')?'Build a wind turbine or solar panel for power without fuel.':!lv('treecutter')?'Build a tree cutter to keep the quarry in logs.':!lv('advcrusher')?'Build an advanced crusher to get metal from plain stone.':!lv('press')?'Build a mechanical press to turn nuggets into ingots.':S.depth<650?'Dig to 650 m, where diamonds start.':S.pick<5?'Find 5 diamonds for a diamond pickaxe.':S.depth<800?'Dig to 800 m, where obsidian starts.':S.depth<1400?'Reach 1400 m with your diamond pickaxe.':'You reached 1400 m, the end for now. Keep digging if you like.';
 
 /* ---------- Interface ---------- */
-const TABS=['Craft','Processing','Machines','Upgrades','Settings'];
+const TABS=['Craft','Processing','Factories','Machines','Upgrades','Settings'];
 const LIST=Object.keys(RES);
 $('eat').innerHTML=Object.keys(FOOD).map(k=>`<button data-f="${k}"><span style="color:${COL[k]}"></span><br>Eat: +${FOOD[k]}</button>`).join('');
 $('chests').innerHTML=Object.entries(GROUPS).map(([g,G])=>`<details id="g-${g}" data-g="${g}" hidden><summary>${G.n[0].toUpperCase()+G.n.slice(1)} chest <span></span></summary><ul class="res"></ul></details>`).join('');
@@ -429,9 +460,36 @@ ${M.fuels?.length>1?`<div class="fuel"><span>Fuel</span><div class="many pick" r
 <div class="pipe" hidden><label for="pn-${m.id}">Pull from storage</label><div class="pull"><input type="number" inputmode="numeric" min="${M.need||1}" step="${M.need||1}" id="pn-${m.id}"><button data-op="fill">All</button><button data-op="pull">Pull</button></div><p class="note" hidden></p><button data-op="cancel" hidden>Cancel this order</button></div>
 <div class="many"><button data-op="stop"></button><button data-op="clear">Remove all items</button></div>`;
  e.ontoggle=()=>{const x=S.m.find(x=>x.id===m.id);if(x)x.shut=!e.open};return e};
-function drawMachs(fresh){const P=$('Processing');if(fresh)P.textContent='';const key=S.m.map(m=>m.id).join();
- if(P.dataset.o!==key||fresh){P.dataset.o=key;const have=new Map([...P.children].map(e=>[+e.dataset.m,e]));P.replaceChildren(...S.m.map(m=>have.get(m.id)||panel(m)))}
- S.m.forEach(drawMach)}
+function drawMachs(fresh){const P=$('Processing');if(fresh)P.textContent='';const mine=free(),key=mine.map(m=>m.id).join()||'none';
+ if(P.dataset.o!==key||fresh){P.dataset.o=key;const have=new Map([...P.children].map(e=>[+e.dataset.m,e]));P.replaceChildren(...mine.map(m=>have.get(m.id)||panel(m)));if(!mine.length){P.innerHTML='<p>All your machines are in factories. Craft another to use one by itself.</p>'}}
+ mine.forEach(drawMach)}
+// What one machine in a factory is doing
+function state(m,first){const x=needs(m),low=k=>RES[k].toLowerCase(),n=inside(m)*x+Object.values(m.buf).reduce((a,b)=>a+b,0),d=behind(m),pw=first&&m.pull?pullWait(m):'';
+ const t=!m.on?'Stopped':d?`Waiting for ${title(d).toLowerCase()} to catch up`:blocked(m)?`Waiting for room for ${gives(m,m.q[0].k).map(g=>low(g[0])).join(' or ')}`:m.q.length?kind(m).power&&shortOn(pid(m),kind(m).power).replace(/\.$/,'')||'Working':starved(m)?`Needs ${low(fuel(m))}`:pw?`Waiting for ${pw}`:n?`Waiting for ${x} of one kind`:'Idle';
+ return `${t}. ${n?fmt(n)+' inside.':''}`}
+const facPanel=f=>{const e=document.createElement('details');e.className='mach';e.id='f-'+f.id;e.dataset.fc=f.id;e.open=!f.shut;
+ e.innerHTML=`<summary><b></b> <span></span></summary><p class="fr"></p><ol class="line"></ol>
+<div class="run"><div class="many pick" role="group" aria-label="What to put in"></div><div class="pipe"><label for="fn-${f.id}"></label><div class="pull"><input type="number" inputmode="numeric" min="1" id="fn-${f.id}"><button data-fo="fill">All</button><button data-fo="pull">Pull</button></div><p class="note" hidden></p><button data-fo="cancel" hidden>Cancel this order</button></div>
+<div class="many"><button data-fo="stop"></button><button data-fo="clear">Take everything out</button></div></div>
+<details class="set"><summary>Set up</summary><label for="fa-${f.id}">Add a machine</label><div class="pull"><select id="fa-${f.id}"></select><button data-fo="add">Add</button></div><p class="note nofree" hidden>All your machines are in use. Craft another to add it here.</p><div class="pipe"><label for="fr-${f.id}">Name</label><div class="pull"><input id="fr-${f.id}" maxlength="24" autocomplete="off"><button data-fo="name">Rename</button></div></div><button data-fo="close">Take this factory apart</button></details>`;
+ e.querySelector('.set').open=!f.ms.length;e.querySelector('#fr-'+f.id).value=f.n;e.ontoggle=ev=>{if(ev.target!==e)return;const x=S.fac.find(x=>x.id===f.id);if(x)x.shut=!e.open};return e};
+function drawFacs(fresh){const L=$('fl'),key=S.fac.map(f=>f.id).join();if(fresh)L.textContent='';
+ if(L.dataset.o!==key||fresh){L.dataset.o=key;const have=new Map([...L.children].map(e=>[+e.dataset.fc,e]));L.replaceChildren(...S.fac.map(f=>have.get(f.id)||facPanel(f)))}
+ S.fac.forEach(drawFac)}
+function drawFac(f){const e=$('f-'+f.id),$$=q=>e.querySelector(q),ms=crew(f),a=ms[0],low=k=>RES[k].toLowerCase(),ol=$$('.line'),key=f.ms.join()+'|'+S.m.length;
+ if(ol.dataset.o!==key){ol.dataset.o=key;ol.innerHTML=ms.map((m,i)=>`<li data-m="${m.id}"><b>${i+1}. ${title(m)}</b><p class="does"></p><p class="st"></p><div class="bar"><i class="fb"></i></div><div class="many" hidden>${i?`<button data-fo="up" aria-label="Move ${title(m)} up">Move up</button>`:''}<button data-fo="out" aria-label="Remove ${title(m)} from the factory">Remove</button></div></li>`).join('');
+  const P=$$('.run .pick'),ks=a?takes(a):[];P.innerHTML=ks.map(k=>`<button data-k="${k}">${RES[k].replace(/ (ore|logs|nuggets)/,'')}</button>`).join('')}
+ const fk=free().map(m=>m.id+title(m)).join(),sel=$$('.set select');if(sel.dataset.o!==fk){const v=sel.value;sel.dataset.o=fk;sel.innerHTML=free().map(m=>`<option value="${m.id}">${title(m)}</option>`).join('');if([...sel.options].some(x=>x.value===v))sel.value=v;sel.parentNode.hidden=$$('.set>label').hidden=!sel.options.length;$$('.nofree').hidden=!!sel.options.length}
+ const known=a?takes(a).filter(k=>S.tot[k]):[];if(known.length&&!known.includes(a.sel))a.sel=known[0];
+ const work=ms.some(m=>m.q.length&&!blocked(m)&&!(kind(m).power&&dry(pid(m)))),any=ms.some(m=>m.q.length||Object.keys(m.buf).length);
+ set($$('summary b'),f.n);set($$('summary span'),!ms.length?'empty':!f.on?'stopped':work?'running':any?'waiting':a.pull?'waiting for '+(pullWait(a)||'room'):'idle');
+ $$('.run').hidden=!a;const R=a&&route(f,a.pull?a.pull.k:a.sel);
+ set($$('.fr'),!a?'Add a machine below to start.':ms.length<2?'Add another machine to link them.':`Turns ${low(a.pull?a.pull.k:a.sel)} into ${[...R.out].map(low).join(', ')}.`);
+ ms.forEach((m,i)=>{const li=ol.children[i],to=[...R.at[i]],outs=[...new Set(to.flatMap(k=>gives(m,k).map(g=>low(g[0]))))];set(li.querySelector('.does'),to.length?`${to.map(low).join(', ')} → ${outs.join(', ')}`:'Nothing it can use reaches it.');set(li.querySelector('.st'),state(m,!i));li.querySelector('.fb').style.width=m.t%1*100+'%';li.querySelector('.many').hidden=!$$('.set').open});
+ if(!a)return;const o=a.pull,pw=pullWait(a),pt=$$('.run .note');$$('.run .pick').hidden=!known.length;
+ e.querySelectorAll('button[data-k]').forEach(b=>{b.hidden=!known.includes(b.dataset.k);att(b,'aria-pressed',b.dataset.k===a.sel)});
+ set($$('.run label'),`Pull ${low(a.sel)} from storage (you have ${fmt(S.have[a.sel])})`);pt.hidden=$$('[data-fo=cancel]').hidden=!o;if(o)set(pt,`Order: ${fmt(o.n)} more ${low(o.k)} to pull.${f.on&&pw?` Waiting for ${pw}.`:''}`);
+ set($$('[data-fo=stop]'),f.on?'Stop':'Start');$$('[data-fo=clear]').hidden=f.on||!any}
 function drawMach(m){const e=$('m-'+m.id),M=kind(m),$$=q=>e.querySelector(q),x=needs(m),low=k=>RES[k].toLowerCase();
  const known=takes(m).filter(k=>S.tot[k]);if(known.length&&!known.includes(m.sel))m.sel=known[0];
  const tot=inside(m),n=room(m),f=fuel(m),id=pid(m),slow=M.power?shortOn(id,M.power):'',time=dur(Math.ceil((tot-m.t)*M.s/(M.power&&!dry(id)?Math.min(1,share[id]??1):1))),wait=tot&&m.on&&(blocked(m)?` Waiting for room for ${gives(m,m.q[0].k).map(g=>low(g[0])).join(' or ')}.`:slow&&' '+slow);
@@ -489,8 +547,8 @@ function draw(){drawTiers();
  const own=LIST.filter(k=>S.have[k]>=1),tw=$('tw'),key=own.join();if(tw.dataset.k!==key){const v=tw.value;tw.dataset.k=key;tw.innerHTML='<option value="">Choose an item</option>'+own.map(k=>`<option value="${k}">${RES[k]}</option>`).join('');if(own.includes(v))tw.value=v}
  $('toss').hidden=!own.length&&!thrown;$('un').hidden=!thrown;
  $('inv').hidden=!S.tot.wood;set($('gear'),`Axe: ${TIER[S.axe].toLowerCase()}. Pickaxe: ${TIER[S.pick].toLowerCase()}.${[['sword','wood sword'],['pole','fishing pole'],['hoe','wood hoe'],['hammer','iron hammer']].filter(x=>lv(x[0])).map(x=>' '+x[1][0].toUpperCase()+x[1].slice(1)+'.').join('')}`);
- const vis={Settings:1,Craft:1,Upgrades:LIST.some(k=>lv('barrel-'+k)),Processing:Object.keys(MACH).some(lv)},n={},any={};
- for(const u of ITEMS){const e=$('u-'+u.id),done=owned(u),show=!!u.see(S)&&!((u.pick||u.axe||u.tool)&&done)&&!(u.only&&lv(u.only));e.hidden=!show;if(!show)continue;
+ const vis={Settings:1,Craft:1,Upgrades:LIST.some(k=>lv('barrel-'+k)),Processing:Object.keys(MACH).some(lv),Factories:lv('pipes')},n={},any={};
+ for(const u of ITEMS){const e=$('u-'+u.id),done=owned(u),show=!!u.see(S)&&!((u.pick||u.axe||u.tool)&&done)&&!(u.only&&lv(u.only)&&spare(u.only));e.hidden=!show;if(!show)continue;
   vis[u.g]=any[u.g]=1;if(!done&&!u.make&&!busy(u)&&can(u))n[u.g]=(n[u.g]||0)+1;
   const l=lv(u.id),c=cost(u);if(!busy(u))set(e.querySelector('b'),u.n+(u.many&&l?` (${l} built${done?', max':''})`:u.k&&l?` (level ${l}${done?', max':''})`:''));
   e.querySelectorAll('em').forEach(x=>{const k=x.dataset.k;x.hidden=done;x.className=S.have[k]>=c[k]?'':'no';set(x,`${fmt(S.have[k])} / ${fmt(c[k])} ${RES[k].toLowerCase()}`)});
@@ -499,7 +557,7 @@ function draw(){drawTiers();
   if(w)set(e.querySelector('b'),u.n+(u.make?` (${w} to go, ${space(u.id)<u.make?'waiting for room':dur(sec)})`:` (${sec} s left)`))}
  if(!vis[S.tab])S.tab='Craft';
  for(const g of TABS){const b=$('t-'+g);b.hidden=!vis[g];att(b,'aria-selected',S.tab===g);b.tabIndex=S.tab===g?0:-1;set(b,g+(n[g]?` (${n[g]})`:''));$(g).hidden=S.tab!==g;const p=$(g).querySelector('.none');if(p)p.hidden=!!any[g]}
- drawMachs(loaded);drawGen();drawCut();drawDig()}
+ drawMachs(loaded);drawFacs(loaded);drawGen();drawCut();drawDig()}
 
 /* ---------- Input ---------- */
 document.querySelectorAll('.hit[data-a]').forEach(H=>{const a=H.dataset.a,off=()=>held='';
@@ -533,12 +591,26 @@ $('Processing').onclick=e=>{const b=e.target.closest('button');if(!b)return;cons
  if(b.dataset.k){m.sel=b.dataset.k;draw();return}
  if(b.dataset.fu){m.fu=b.dataset.fu;draw();return}
  const op=b.dataset.op;const pn=$('pn-'+m.id);if(op==='stop')toggle(m);else if(op==='fill'){pn.value=Math.floor(S.have[m.sel]/needs(m))*needs(m)}else if(op==='pull'){order(m,pn.value);if(+pn.value>=needs(m))pn.value=''}else if(op==='cancel'){m.pull=null;say('Order cancelled. What is already loaded stays in the machine.');save();draw()}else if(op==='clear')clear(m);else if(op)load(m,+op)};
+$('nfb').onclick=()=>{newFac($('nf').value);$('nf').value='';$('f-'+S.fac.at(-1).id).querySelector('summary').focus()};
+$('Factories').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.pull input')){e.preventDefault();e.target.parentNode.querySelector('button:last-child').click()}};
+$('fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=S.fac.find(x=>x.id===+b.closest('[data-fc]').dataset.fc);if(!f)return;const a=crew(f)[0],op=b.dataset.fo,li=b.closest('li'),m=li&&S.m.find(x=>x.id===+li.dataset.m),pn=$('fn-'+f.id);
+ if(b.dataset.k){a.sel=b.dataset.k;draw();return}
+ if(op==='add')join(f,S.m.find(x=>x.id===+$('fa-'+f.id).value));
+ else if(op==='up'){moveUp(f,m);const y=$('f-'+f.id).querySelector(`li[data-m="${m.id}"]`);(y.querySelector('[data-fo=up]')||y.querySelector('button')).focus()}
+ else if(op==='out'){const t=title(m);leave(f,m);say(`${t} is free again.`);save();draw()}
+ else if(op==='name'){f.n=$('fr-'+f.id).value.trim().slice(0,24)||f.n;say(`Renamed to ${f.n}.`);save();draw()}
+ else if(op==='close')closeFac(f);
+ else if(op==='stop'){setFac(f,!f.on);say(`${f.n} ${f.on?'started':'stopped'}.`);save();draw()}
+ else if(op==='clear')clearFac(f);
+ else if(op==='fill')pn.value=Math.floor(S.have[a.sel]/needs(a))*needs(a);
+ else if(op==='pull'){order(a,pn.value);if(+pn.value>=needs(a))pn.value=''}
+ else if(op==='cancel'){a.pull=null;say('Order cancelled. What is already loaded carries on.');save();draw()}};
 $('exp').onclick=async()=>{save();const c=btoa(JSON.stringify(S));$('code').value=c;try{await navigator.clipboard.writeText(c);say('Save code copied.')}catch{$('code').select();say('Select the save code and copy it.')}};
 $('imp').onclick=()=>{let o=null;try{o=fix(JSON.parse(atob($('code').value.trim())))}catch{}if(!o){say('That save code did not work. Check that you pasted all of it.');return}S=o;say('Save loaded.');away();save();draw()};
 $('wipe').onclick=e=>{const b=e.target;if(Date.now()-wiped<4000){S=fresh();wiped=0;b.textContent='Start over';save();draw();say('A new start.')}else{wiped=Date.now();b.textContent='Tap again to erase';setTimeout(()=>b.textContent='Start over',4000)}};
 
 /* ---------- Run ---------- */
-function away(){const s=Math.min(OFFLINE_CAP,Math.max(0,(Date.now()-S.time)/1000)),was={...S.tot};S.time=Date.now();if(s<30)return;const pw=S.power;sim(s,true);const why=autoStuck(),full=S.auto==='fish'&&S.have.fish>=STACK?` Fishing waited at a full stack of ${STACK}.`:why?` Auto ${AUTO[S.auto].ing} stopped. ${why}`:'';
+function away(){const s=Math.min(OFFLINE_CAP,Math.max(0,(Date.now()-S.time)/1000)),was={...S.tot};S.time=Date.now();if(s<30)return;const pw=S.power;passed={};sim(s,true);for(const k in passed)was[k]+=passed[k];const why=autoStuck(),full=S.auto==='fish'&&S.have.fish>=STACK?` Fishing waited at a full stack of ${STACK}.`:why?` Auto ${AUTO[S.auto].ing} stopped. ${why}`:'';
  const got=Object.keys(RES).filter(k=>S.tot[k]>was[k]).map(k=>`${fmt(S.tot[k]-was[k])} ${RES[k].toLowerCase()}`);if(S.power-pw>=1)got.push(fmt(S.power-pw)+' power');const no=[...LIST.filter(k=>barrel(k)&&!space(k)).map(k=>`${RES[k].toLowerCase()} barrel`),...Object.keys(GROUPS).filter(g=>chest(g)&&inChest(g)>=chest(g)).map(g=>`${GROUPS[g].n} chest`)];if(packed()>=PACK)no.unshift('your backpack');if(no.length&&got.length)got[got.length-1]+='. Full: '+no.join(', ');if(got.length||full)say((got.length?'While you were away: '+got.join(', ')+'.':'')+full)}
 let booted=false;
 function start(d){if(booted)return;booted=true;let raw=d&&d.S,o=null;try{raw=raw||JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD_KEY));o=fix(raw)}catch{}
