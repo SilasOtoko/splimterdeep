@@ -150,7 +150,7 @@ const ITEMS=[
   ...CHESTS.map((t,i)=>({id:t.id+'-'+g,g:'Upgrades',n:`${t.n} chest for ${G.n}`,d:`Upgrades your ${i?CHESTS[i-1].n.toLowerCase():'wooden'} chest to hold ${t.holds} items in total instead of ${i?CHESTS[i-1].holds:CHEST}: ${all}.`,c:t.c,max:1,tool:1,see:s=>s.up[(i?CHESTS[i-1].id:'chest')+'-'+g]}))]}),
  ...Object.keys(RES).map(k=>({id:'barrel-'+k,g:'Craft',barrel:k,n:'Barrel for '+RES[k].toLowerCase(),d:`Holds ${BARREL} ${RES[k].toLowerCase()} and nothing else, so it takes no room anywhere else.`,c:{plank:24},max:1,tool:1,see:()=>barrelFor===k})),
  ...Object.keys(RES).flatMap(k=>TIERS.map((t,i)=>({id:tierId(t.id,k),g:'Upgrades',tier:k,n:`${t.n} barrel for ${RES[k].toLowerCase()}`,d:`Upgrades your ${i?TIERS[i-1].n.toLowerCase():'wooden'} barrel to hold ${t.holds} instead of ${i?TIERS[i-1].holds:BARREL}.`,c:t.c,max:1,see:s=>tierFor===k&&lv(tierId(t.id,k))<lv(tierId(t.from,k))}))),
- {id:'pipes',g:'Upgrades',n:'Pipes',d:'Connects your machines to your storage. Tell a machine how many items to pull, and it keeps loading itself until they are done.',c:{copperbar:16,ingot:8,circuit:2},max:1,tool:1,see:s=>s.tot.redstone},
+ {id:'pipes',g:'Upgrades',n:'Pipes',d:'Connects your machines and heat generators to your storage. Tell a machine how many items to pull, and it keeps loading itself until they are done.',c:{copperbar:16,ingot:8,circuit:2},max:1,tool:1,see:s=>s.tot.redstone},
  {id:'pick2',g:'Upgrades',n:'Stone pickaxe',d:'Hits 25% harder than wood, breaks copper, tin and iron, and digs down to 200 m.',c:{stone:10,stick:2},see:s=>s.pick>0&&s.tot.stone,pick:2},
  {id:'axe2',g:'Upgrades',n:'Stone axe',d:'Hits 25% harder than the wood axe.',c:{stone:14,stick:4},see:s=>s.axe>0&&s.pick>1,axe:2},
  {id:'pick3',g:'Upgrades',n:'Iron pickaxe',d:'Hits 25% harder than stone, breaks redstone and gold, and digs down to 500 m.',c:{ingot:3,stick:2},see:s=>s.tot.ore&&s.pick>1,pick:3},
@@ -185,7 +185,7 @@ const $=i=>document.getElementById(i), KEY='splinterdeep-factories-v1', OLD_KEY=
 const zero=()=>Object.fromEntries(Object.keys(RES).map(k=>[k,0]));
 // The one task that runs by itself. by hand is a swing every SWING_MS, on auto every AUTO_S seconds
 const AUTO={woods:{n:'Chop',ing:'chopping',can:()=>S.axe>0},quarry:{n:'Mine',ing:'mining',can:()=>S.pick>0},fish:{n:'Fish',ing:'fishing',can:()=>lv('pole')>0}};
-const fresh=()=>({v:5,nid:1,scale:2,lvl:0,shut:[],dig:{on:true,t:0,left:0,n:0},cut:{on:true,t:0,n:0},power:0,clock:0,gen:{fuel:0,e:0,on:true,fu:'coal'},energy:MAX_ENERGY,prop:PROP_EVERY,dug:0,auto:'',autoT:0,fishT:-1,fishW:12,cropT:-1,at:'woods',have:zero(),tot:zero(),up:{},pick:0,axe:0,depth:0,tab:'Craft',jobs:{},m:[],t:{woods:{k:'tree',hp:24},quarry:{k:'stone',hp:24},hunt:{k:'deer',hp:60}},time:Date.now()});
+const fresh=()=>({v:5,nid:1,scale:2,lvl:0,shut:[],dig:{on:true,t:0,left:0,n:0},cut:{on:true,t:0,n:0},power:0,clock:0,gen:{fuel:0,e:0,on:true,fu:'coal',pull:null},energy:MAX_ENERGY,prop:PROP_EVERY,dug:0,auto:'',autoT:0,fishT:-1,fishW:12,cropT:-1,at:'woods',have:zero(),tot:zero(),up:{},pick:0,axe:0,depth:0,tab:'Craft',jobs:{},m:[],t:{woods:{k:'tree',hp:24},quarry:{k:'stone',hp:24},hunt:{k:'deer',hp:60}},time:Date.now()});
 let S=fresh(), held='', last=0, wiped=0;
 const lv=i=>S.up[i]||0;
 const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;const r={...f,...o,have:{...f.have,...o.have},tot:{...f.tot,...o.tot},up:Object.fromEntries(Object.entries(o.up||{}).filter(([k])=>ITEMS.some(u=>u.id===k)).map(([k,n])=>[k,Math.min(n,ITEMS.find(u=>u.id===k).max||n)])),t:{...f.t,...o.t}};
@@ -205,7 +205,7 @@ const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;const r={...f,.
   const y=x.pull;return{pull:y&&Object.hasOwn(mk,y.k)&&y.n>=1&&y.n<=1e9?{k:y.k,n:Math.floor(y.n)}:null,id:x.id||nid++,k:x.k,q,heat:h>0&&h<1e6?Math.floor(h):0,on:x.on!==false||!q.length,shut:x.shut===true,fu:M.fuels?.includes(x.fu)?x.fu:M.fuels?.[0]||'',sel:Object.hasOwn(mk,x.sel)?x.sel:Object.keys(mk)[0],t:q.length&&x.t>=0&&x.t<1?x.t:0}});
  r.nid=nid;for(const k in MACH){const n=r.m.filter(m=>m.k===k).length;if(n)r.up[k]=n;else delete r.up[k]}
  {const x=o.dig||{},ok=(n,m)=>n>0&&n<=m?n:0;r.dig={on:x.on!==false,t:ok(x.t,1),left:Math.floor(ok(x.left,PROP_EVERY)),n:Math.floor(ok(x.n,1e12))};const y=o.cut||{};r.cut={on:y.on!==false,t:ok(y.t,1),n:Math.floor(ok(y.n,1e12))}}
- {const x=o.gen||{},ok=(n,m)=>n>0&&n<=m?n:0;r.gen={fuel:Math.floor(ok(x.fuel,1e6)),e:Math.min(GEN_FUEL,ok(x.e,1e6)),on:x.on!==false,fu:x.fu==='charcoal'?'charcoal':'coal'};r.power=Math.max(0,r.power)}
+ {const x=o.gen||{},ok=(n,m)=>n>0&&n<=m?n:0;r.gen={fuel:Math.floor(ok(x.fuel,1e6)),e:Math.min(GEN_FUEL,ok(x.e,1e6)),on:x.on!==false,fu:x.fu==='charcoal'?'charcoal':'coal',pull:['coal','charcoal'].includes(x.pull?.k)&&x.pull.n>=1&&x.pull.n<=1e9?{k:x.pull.k,n:Math.floor(x.pull.n)}:null};r.power=Math.max(0,r.power)}
  for(const k of['queue','sel','smelt','load'])delete r[k];
  for(const k in RES){const old=o.up||{},n=t=>+old[tierId(t,k)]||0,room=TIERS.reduce((a,t,i)=>a+n(t.id)*(t.holds-(i?TIERS[i-1].holds:BARREL)),BARREL*n('barrel')); // older saves could have several per item
   let more=room>BARREL;for(const t of TIERS){const id=tierId(t.id,k);if(more)r.up[id]=1;else delete r.up[id];more=more&&room>t.holds}
@@ -297,6 +297,10 @@ const renew=()=>lv('wind')*windNow()+(dayLeft()>0?lv('solar')*SUN_POWER:0);
 const store=()=>GEN_STORE*(lv('heatgen')+lv('wind')+lv('solar')), tank=()=>STACK*lv('heatgen');
 const making=()=>S.gen.on&&S.power<store()&&S.gen.fuel*GEN_FUEL+S.gen.e>0?GEN_RATE*lv('heatgen'):0;
 const fuelRoom=()=>Math.max(0,Math.min(STACK,tank()-S.gen.fuel,S.have[S.gen.fu]));
+// Pipes keep the generators' shared tank topped up until the order is done
+function pullGen(){const G=S.gen,o=G.pull;if(!o||!G.on)return;const n=Math.floor(Math.min(o.n,tank()-G.fuel,S.have[o.k]));if(n<1)return;S.have[o.k]-=n;G.fuel+=n;o.n-=n;if(o.n<1)G.pull=null}
+function orderGen(v){const n=Math.floor(+v),k=S.gen.fu;if(!(n>=1&&n<=1e9)){say('Enter how many items to pull.');return}
+ S.gen.pull={k,n};S.gen.on=true;say(`The heat generator will pull ${fmt(n)} ${RES[k].toLowerCase()}.`);pullGen();save();draw()}
 function stoke(n){n=Math.min(n,fuelRoom());if(n<1){say(S.gen.fuel>=tank()?'The generator is full of fuel.':`You need ${S.gen.fu} for that.`);return}S.have[S.gen.fu]-=n;S.gen.fuel+=n;save();draw()}
 const digging=()=>lv('autoquarry')&&S.dig.on&&(S.dig.left>0||S.have.wood>=PROP_LOGS);
 const cutting=()=>lv('treecutter')&&S.cut.on&&space('wood')>0;
@@ -328,7 +332,7 @@ function tick(dt,closed){
  autoRun(dt,closed);
  if(S.cropT>0&&(S.cropT=Math.max(0,S.cropT-dt))===0)say('Your crops are ready to harvest.');
  for(const u of ITEMS){const j=S.jobs[u.id];if(!j)continue;const fit=u.make?Math.floor(space(u.id)/u.make):1/0;j.t+=dt/secs(u);const n=Math.min(j.n,fit,Math.floor(j.t));if(n){j.n-=n;j.t-=n}if(j.t>=1)j.t=.9999;if(!n)continue;if(!j.n)delete S.jobs[u.id];finish(u,n)}
- S.m.forEach(pull);
+ S.m.forEach(pull);pullGen();
  {const need=using()*dt;ration=need>S.power?S.power/need:1}
  for(const m of S.m){const q=m.q,M=kind(m);if(!q.length||!m.on||blocked(m))continue;let w=dt;if(M.power)w=draws(Math.min(dt,(inside(m)-m.t)*M.s),M.power,pid(m));
   m.t+=w/M.s+(M.power?1e-9:0);let n=Math.floor(m.t);
@@ -408,7 +412,7 @@ $('Craft').insertAdjacentHTML('beforeend',`<section id="barrels" hidden><h2>Barr
 $('Upgrades').insertAdjacentHTML('beforeend',`<section id="tiers" hidden><h2>Barrel upgrades</h2><label for="tk">Barrel to upgrade</label><select id="tk"></select><p class="note" id="tn2"></p><div class="grid">${ITEMS.filter(u=>u.tier).map(card).join('')}</div></section>`);
 $('Machines').insertAdjacentHTML('afterbegin',`<section class="mach" id="gen" aria-labelledby="gh" hidden><h2 id="gh">Power</h2><p id="pw"></p><div class="bar"><i class="fb" id="pb"></i></div><p id="rn"></p>
 <h2>Heat generator</h2><p id="gt"></p><div class="fuel"><span>Fuel</span><div class="many pick" role="group" aria-label="Fuel">${['coal','charcoal'].map(k=>`<button data-gf="${k}">${RES[k]}</button>`).join('')}</div></div>
-<div class="many"><button data-go="1">Load 1</button><button data-go="16">Load 16</button><button data-go="64"></button></div><div class="many"><button data-go="stop"></button></div></section><section class="mach" id="tc" aria-labelledby="tch" hidden><h2 id="tch">Tree cutter</h2><p id="tct"></p><div class="bar"><i class="fb" id="tcb"></i></div><div class="many"><button id="tcs"></button></div></section><section class="mach" id="aq" aria-labelledby="aqh" hidden><h2 id="aqh">Quarry</h2><p id="aqt"></p><div class="bar"><i class="fb" id="aqb"></i></div><div class="many"><button id="aqs"></button></div></section>`);
+<div class="many"><button data-go="1">Load 1</button><button data-go="16">Load 16</button><button data-go="64"></button></div><div class="pipe" id="gpipe" hidden><label for="pn-gen"></label><div class="pull"><input type="number" inputmode="numeric" min="1" id="pn-gen"><button data-gp="fill">All</button><button data-gp="pull">Pull</button></div><p class="note" id="gorder" hidden></p><button data-gp="cancel" hidden>Cancel this order</button></div><div class="many"><button data-go="stop"></button></div></section><section class="mach" id="tc" aria-labelledby="tch" hidden><h2 id="tch">Tree cutter</h2><p id="tct"></p><div class="bar"><i class="fb" id="tcb"></i></div><div class="many"><button id="tcs"></button></div></section><section class="mach" id="aq" aria-labelledby="aqh" hidden><h2 id="aqh">Quarry</h2><p id="aqt"></p><div class="bar"><i class="fb" id="aqb"></i></div><div class="many"><button id="aqs"></button></div></section>`);
 const set=(e,t)=>{if(e.textContent!==t)e.textContent=t}, att=(e,k,v)=>{if(e.getAttribute(k)!==String(v))e.setAttribute(k,v)};
 const dur=s=>s<60?s+' s':Math.floor(s/60)+' min '+s%60+' s';
 const num=n=>+n.toFixed(1);
@@ -453,7 +457,9 @@ function drawGen(){const e=$('gen'),N=lv('heatgen'),G=S.gen;e.hidden=!N;if(!N)re
  const wn=lv('wind'),sn=lv('solar'),w=windNow(),d=dayLeft();$('rn').hidden=!wn&&!sn;
  set($('rn'),[wn&&`Wind: ${num(wn*w)} per second (${w<2.2?'light':w<3.8?'steady':'strong'}).`,sn&&(d>0?`Solar: ${sn*SUN_POWER} per second, night in ${dur(Math.ceil(d))}.`:`Solar: none, sunrise in ${dur(Math.ceil(d+DAY_S/2))}.`)].filter(Boolean).join(' '));
  set($('gt'),`${N>1?N+' generators. ':''}${G.fuel} / ${tank()} fuel loaded. `+(left<=0?'Load some fuel to start.':!G.on?'Stopped.':m?dur(Math.ceil(left))+' of burning left.':'Waiting for room to store power.'));
- e.querySelectorAll('[data-gf]').forEach(b=>att(b,'aria-pressed',b.dataset.gf===G.fu));for(const c of[1,16,64])att(q(`[data-go="${c}"]`),'aria-disabled',r<1);set(q('[data-go="64"]'),'Full stack'+(r?` (${r})`:''));set(q('[data-go=stop]'),G.on?'Stop':'Start')}
+ e.querySelectorAll('[data-gf]').forEach(b=>att(b,'aria-pressed',b.dataset.gf===G.fu));for(const c of[1,16,64])att(q(`[data-go="${c}"]`),'aria-disabled',r<1);set(q('[data-go="64"]'),'Full stack'+(r?` (${r})`:''));set(q('[data-go=stop]'),G.on?'Stop':'Start');
+ const o=G.pull;$('gpipe').hidden=!lv('pipes');set(q('#gpipe label'),`Pull ${RES[G.fu].toLowerCase()} from storage (you have ${fmt(S.have[G.fu])})`);$('gorder').hidden=q('[data-gp=cancel]').hidden=!o;
+ if(o)set($('gorder'),`Order: ${fmt(o.n)} more ${RES[o.k].toLowerCase()} to pull.${G.on&&S.have[o.k]<1?` Waiting for ${RES[o.k].toLowerCase()}.`:''}`)}
 function drawTiers(){const own=LIST.filter(k=>lv('barrel-'+k)),tk=$('tk'),key=own.join();$('tiers').hidden=!own.length;
  if(tk.dataset.k!==key){tk.dataset.k=key;tk.innerHTML=own.map(k=>`<option value="${k}">${RES[k]}</option>`).join('');if(!own.includes(tierFor))tierFor=own[0]||'';tk.value=tierFor}
  if(!tierFor)return;const t=[...TIERS].reverse().find(t=>lv(tierId(t.id,tierFor)));set($('tn2'),`Your ${t?t.n.toLowerCase():'wooden'} barrel holds ${barrel(tierFor)}.${t===TIERS.at(-1)?' It is fully upgraded.':''}`)}
@@ -519,12 +525,14 @@ $('tabs').onkeydown=e=>{const v=TABS.filter(g=>!$('t-'+g).hidden),i=v.indexOf(S.
 $('lists').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=ITEMS.find(u=>u.id===b.dataset.u);if(b.dataset.n==='stop')stop(u);else buy(u,u.make?Math.min(+b.dataset.n,most(u)):1)};
 $('tcs').onclick=()=>{S.cut.on=!S.cut.on;say(`Tree cutter ${S.cut.on?'started':'stopped'}.`);save();draw()};
 $('aqs').onclick=()=>{S.dig.on=!S.dig.on;say(`Quarry ${S.dig.on?'started':'stopped'}.`);save();draw()};
-$('gen').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gf)S.gen.fu=b.dataset.gf;else if(b.dataset.go==='stop'){S.gen.on=!S.gen.on;say(`Heat generator ${S.gen.on?'started':'stopped'}.`)}else stoke(+b.dataset.go);draw()};
+$('pn-gen').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();document.querySelector('[data-gp=pull]').click()}};
+$('gen').onclick=e=>{const b=e.target.closest('button');if(!b)return;const gp=b.dataset.gp,pn=$('pn-gen');if(gp){if(gp==='fill')pn.value=S.have[S.gen.fu];else if(gp==='pull'){orderGen(pn.value);if(+pn.value>=1)pn.value=''}else{S.gen.pull=null;say('Order cancelled. The fuel already loaded stays in the generator.');save()}draw();return}
+ if(b.dataset.gf)S.gen.fu=b.dataset.gf;else if(b.dataset.go==='stop'){S.gen.on=!S.gen.on;say(`Heat generator ${S.gen.on?'started':'stopped'}.`)}else stoke(+b.dataset.go);draw()};
 $('Processing').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.pipe input')){e.preventDefault();e.target.parentNode.querySelector('[data-op=pull]').click()}};
 $('Processing').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=S.m.find(x=>x.id===+b.closest('[data-m]').dataset.m);if(!m)return;
  if(b.dataset.k){m.sel=b.dataset.k;draw();return}
  if(b.dataset.fu){m.fu=b.dataset.fu;draw();return}
- const op=b.dataset.op;const pn=$('pn-'+m.id);if(op==='stop')toggle(m);else if(op==='fill'){pn.value=Math.floor(S.have[m.sel]/needs(m))*needs(m)}else if(op==='pull'){order(m,pn.value);if(m.pull)pn.value=''}else if(op==='cancel'){m.pull=null;say('Order cancelled. What is already loaded stays in the machine.');save();draw()}else if(op==='clear')clear(m);else if(op)load(m,+op)};
+ const op=b.dataset.op;const pn=$('pn-'+m.id);if(op==='stop')toggle(m);else if(op==='fill'){pn.value=Math.floor(S.have[m.sel]/needs(m))*needs(m)}else if(op==='pull'){order(m,pn.value);if(+pn.value>=needs(m))pn.value=''}else if(op==='cancel'){m.pull=null;say('Order cancelled. What is already loaded stays in the machine.');save();draw()}else if(op==='clear')clear(m);else if(op)load(m,+op)};
 $('exp').onclick=async()=>{save();const c=btoa(JSON.stringify(S));$('code').value=c;try{await navigator.clipboard.writeText(c);say('Save code copied.')}catch{$('code').select();say('Select the save code and copy it.')}};
 $('imp').onclick=()=>{let o=null;try{o=fix(JSON.parse(atob($('code').value.trim())))}catch{}if(!o){say('That save code did not work. Check that you pasted all of it.');return}S=o;say('Save loaded.');away();save();draw()};
 $('wipe').onclick=e=>{const b=e.target;if(Date.now()-wiped<4000){S=fresh();wiped=0;b.textContent='Start over';save();draw();say('A new start.')}else{wiped=Date.now();b.textContent='Tap again to erase';setTimeout(()=>b.textContent='Start over',4000)}};
