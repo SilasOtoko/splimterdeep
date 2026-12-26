@@ -186,7 +186,7 @@ const FIRST={ironnugget:'Your first iron nuggets. Nine make an ingot.',coppernug
 const $=i=>document.getElementById(i), KEY='splinterdeep-factories-v1', OLD_KEY='splinterdeep-v1'; // the main version's save is read once and never changed
 const zero=()=>Object.fromEntries(Object.keys(RES).map(k=>[k,0]));
 // The one task that runs by itself. by hand is a swing every SWING_MS, on auto every AUTO_S seconds
-const AUTO={woods:{n:'Chop',ing:'chopping',can:()=>S.axe>0},quarry:{n:'Mine',ing:'mining',can:()=>S.pick>0},fish:{n:'Fish',ing:'fishing',can:()=>lv('pole')>0}};
+const AUTO={woods:{n:'Chop',ing:'chopping',can:()=>S.tot.wood>0},quarry:{n:'Mine',ing:'mining',can:()=>S.pick>0},fish:{n:'Fish',ing:'fishing',can:()=>lv('pole')>0}};
 const fresh=()=>({v:5,nid:1,fac:[],fid:1,scale:2,lvl:0,shut:[],dig:{on:true,t:0,left:0,n:0},cut:{on:true,t:0,n:0},power:0,clock:0,gen:{fuel:0,e:0,on:true,fu:'coal',pull:null},energy:MAX_ENERGY,prop:PROP_EVERY,dug:0,auto:'',autoT:0,fishT:-1,fishW:12,cropT:-1,at:'woods',have:zero(),tot:zero(),up:{},pick:0,axe:0,depth:0,tab:'Craft',jobs:{},m:[],t:{woods:{k:'tree',hp:24},quarry:{k:'stone',hp:24},hunt:{k:'deer',hp:60}},time:Date.now()});
 let S=fresh(), held='', last=0, wiped=0;
 const lv=i=>S.up[i]||0;
@@ -283,7 +283,7 @@ const bite=()=>S.fishW=FISH_S[0]+Math.random()*(FISH_S[1]-FISH_S[0]);
 let busyUntil=0; // doing something by hand pauses the auto task for a moment
 const resting=()=>Date.now()<busyUntil;
 const autoStuck=()=>{const a=S.auto;return !a?'':a==='fish'?(space('fish')?'':noRoom('fish')):tired()?'Too tired. Eat something first.':a==='woods'&&!space('wood')?noRoom('wood'):stuck(a)};
-function setAuto(a){if(a&&!AUTO[a].can()){say(a==='fish'?'You need a fishing pole to fish.':a==='woods'?'You need an axe for that.':'You need a pickaxe for that.');return}
+function setAuto(a){if(a&&!AUTO[a].can()){say(a==='fish'?'You need a fishing pole to fish.':a==='woods'?'Get a log by hand first.':'You need a pickaxe for that.');return}
  S.auto=a;S.autoT=0;if(a==='fish'&&S.fishT<0)S.fishT=bite();say(a?`Auto ${AUTO[a].ing} is on.`:'The auto task is off.');save();draw()}
 const fish=()=>setAuto(S.auto==='fish'?'':'fish');
 function autoRun(dt,closed){const a=S.auto;if(!a||!closed&&resting()||autoStuck())return;
