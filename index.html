@@ -61,19 +61,19 @@ textarea{display:block;width:100%;height:84px;background:#000;border:1px solid v
 {
 /* ---------- Balance: tune everything here ---------- */
 const SWING_MS=250, OFFLINE_CAP=8*3600, SMELT_S=6, CRAFT_S=2, TOOL_S=4, STACK=64, AUTO_S=1, AUTO_WAIT_MS=3000, PACK=128, CHEST=256, BARREL=512, SWING_ENERGY=.2, MAX_ENERGY=100, PROP_EVERY=10, PROP_LOGS=4, SWORD=3, GEN_RATE=2.5, GEN_FUEL=120, GEN_STORE=1000, SUN_POWER=8, DIG_S=5, DIG_POWER=15, CUT_S=8, CUT_POWER=5, DAY_S=600, CROP_S=1800, CROP_N=10, FISH_S=[8,16];
-const RES={wood:'Wood logs',plank:'Wood planks',stick:'Sticks',stone:'Stone',sand:'Sand',clay:'Clay',gravel:'Gravel',flint:'Flint',coal:'Coal',charcoal:'Charcoal',copper:'Copper ore',tin:'Tin ore',ore:'Iron ore',lead:'Lead ore',redstone:'Redstone',gold:'Gold ore',obsidian:'Obsidian',diamond:'Diamonds',copperbar:'Copper ingots',tinbar:'Tin ingots',ingot:'Iron ingots',grate:'Iron bars',brick:'Clay bricks',cokebrick:'Coke bricks',coke:'Coal coke',blastbrick:'Blast bricks',steel:'Steel ingots',leadbar:'Lead ingots',leaddust:'Lead dust',goldbar:'Gold ingots',glass:'Glass',coppernugget:'Copper nuggets',tinnugget:'Tin nuggets',ironnugget:'Iron nuggets',goldnugget:'Gold nuggets',golddust:'Gold dust',copperdust:'Copper dust',tindust:'Tin dust',irondust:'Iron dust',wire:'Copper wire',coil:'Copper coils',circuit:'Circuits',casing:'Machine casings',advcasing:'Advanced casings',crop:'Crops',fish:'Fish',meat:'Meat'};
+const RES={wood:'Wood logs',plank:'Wood planks',stick:'Sticks',stone:'Stone',sand:'Sand',clay:'Clay',gravel:'Gravel',flint:'Flint',coal:'Coal',charcoal:'Charcoal',copper:'Copper ore',tin:'Tin ore',ore:'Iron ore',lead:'Lead ore',redstone:'Redstone',gold:'Gold ore',obsidian:'Obsidian',diamond:'Diamonds',copperbar:'Copper ingots',tinbar:'Tin ingots',ingot:'Iron ingots',brick:'Clay bricks',cokebrick:'Coke bricks',coke:'Coal coke',blastbrick:'Blast bricks',steel:'Steel ingots',leadbar:'Lead ingots',leaddust:'Lead dust',goldbar:'Gold ingots',glass:'Glass',coppernugget:'Copper nuggets',tinnugget:'Tin nuggets',ironnugget:'Iron nuggets',goldnugget:'Gold nuggets',golddust:'Gold dust',copperdust:'Copper dust',tindust:'Tin dust',irondust:'Iron dust',wire:'Copper wire',coil:'Copper coils',circuit:'Circuits',casing:'Machine casings',advcasing:'Advanced casings',crop:'Crops',fish:'Fish',meat:'Meat'};
 // Storage: an item with a barrel is kept only there. Other items share their group's chest, or the backpack if it has none
 const GROUPS={
  wood:{n:'wood',k:['wood','plank','stick']},
  stone:{n:'stone',k:['stone','gravel','sand','clay','flint','glass','brick','cokebrick','blastbrick']},
  fuel:{n:'fuel',k:['coal','charcoal','coke']},
  ore:{n:'ore',k:['copper','tin','ore','lead','gold','copperdust','tindust','irondust','leaddust','golddust']},
- metal:{n:'metal',k:['copperbar','tinbar','ingot','steel','leadbar','goldbar','grate','coppernugget','tinnugget','ironnugget','goldnugget']},
+ metal:{n:'metal',k:['copperbar','tinbar','ingot','steel','leadbar','goldbar','coppernugget','tinnugget','ironnugget','goldnugget']},
  gem:{n:'valuables',k:['redstone','obsidian','diamond']},
  part:{n:'machine parts',k:['wire','coil','circuit','casing','advcasing']},
  food:{n:'food',k:['crop','fish','meat']}};
 const GROUP_OF=Object.fromEntries(Object.entries(GROUPS).flatMap(([g,G])=>G.k.map(k=>[k,g])));
-const COL={wood:'#dd9a66',plank:'#e8b67c',stick:'#dcbc95',stone:'#b9b9b9',sand:'#ead9a0',clay:'#a9c0c9',gravel:'#c9aa9c',flint:'#8fbbe6',coal:'#a79dbb',charcoal:'#bda58f',copper:'#ff8a4c',tin:'#cfe0e6',ore:'#eeb3a2',lead:'#9fb0dc',redstone:'#ff6b6b',gold:'#ffd84a',obsidian:'#b48af0',diamond:'#7df0ea',copperbar:'#ffa877',tinbar:'#e4f0f4',ingot:'#ffffff',grate:'#d0d0d0',brick:'#e58d74',cokebrick:'#d3a98c',coke:'#a5a5b5',blastbrick:'#e0a05c',steel:'#a9cdf5',leadbar:'#b3c1ee',leaddust:'#a3b2dd',goldbar:'#ffe27a',glass:'#cdeef2',coppernugget:'#ffa06a',tinnugget:'#dbe9ee',ironnugget:'#eec3b6',goldnugget:'#ffe066',golddust:'#f0cf5a',copperdust:'#ff9d6b',tindust:'#d5e3e8',irondust:'#e3b3a6',wire:'#ffb48a',coil:'#f59a5c',circuit:'#8fe0a0',casing:'#c3cede',advcasing:'#a9b8ea',crop:'#c9dc7a',fish:'#8ed0e0',meat:'#f09a9a'};
+const COL={wood:'#dd9a66',plank:'#e8b67c',stick:'#dcbc95',stone:'#b9b9b9',sand:'#ead9a0',clay:'#a9c0c9',gravel:'#c9aa9c',flint:'#8fbbe6',coal:'#a79dbb',charcoal:'#bda58f',copper:'#ff8a4c',tin:'#cfe0e6',ore:'#eeb3a2',lead:'#9fb0dc',redstone:'#ff6b6b',gold:'#ffd84a',obsidian:'#b48af0',diamond:'#7df0ea',copperbar:'#ffa877',tinbar:'#e4f0f4',ingot:'#ffffff',brick:'#e58d74',cokebrick:'#d3a98c',coke:'#a5a5b5',blastbrick:'#e0a05c',steel:'#a9cdf5',leadbar:'#b3c1ee',leaddust:'#a3b2dd',goldbar:'#ffe27a',glass:'#cdeef2',coppernugget:'#ffa06a',tinnugget:'#dbe9ee',ironnugget:'#eec3b6',goldnugget:'#ffe066',golddust:'#f0cf5a',copperdust:'#ff9d6b',tindust:'#d5e3e8',irondust:'#e3b3a6',wire:'#ffb48a',coil:'#f59a5c',circuit:'#8fe0a0',casing:'#c3cede',advcasing:'#a9b8ea',crop:'#c9dc7a',fish:'#8ed0e0',meat:'#f09a9a'};
 // from = depth you must have reached before a block appears, by = amount dropped, or [least, most], pick = pickaxe tier needed
 const BLOCKS={
  tree:{n:'Tree',hp:24,give:'wood'},
@@ -130,8 +130,7 @@ const ITEMS=[
  {id:'copperbar',g:'Craft',n:'Copper ingots',d:'9 copper nuggets make 1 ingot.',c:{coppernugget:9},see:s=>s.tot.coppernugget,make:1},
  {id:'tinbar',g:'Craft',n:'Tin ingots',d:'9 tin nuggets make 1 ingot.',c:{tinnugget:9},see:s=>s.tot.tinnugget,make:1},
  {id:'goldbar',g:'Craft',n:'Gold ingots',d:'9 gold nuggets make 1 ingot.',c:{goldnugget:9},see:s=>s.tot.goldnugget,make:1},
- {id:'grate',g:'Craft',n:'Iron bars',d:'6 iron ingots make 16 bars, for blast bricks.',c:{ingot:6},see:s=>s.tot.ore||s.tot.ingot,make:16},
- {id:'blastbrick',only:'blastfurnace',g:'Craft',n:'Blast bricks',d:'For the blast furnace. Smelt clay for the bricks and craft the iron bars above.',c:{clay:1,brick:1,grate:1},see:s=>s.tot.ore||s.tot.ingot,make:1},
+ {id:'blastbrick',only:'blastfurnace',g:'Craft',n:'Blast bricks',d:'For the blast furnace. Smelt clay in a furnace to get clay bricks.',c:{clay:1,brick:1,ingot:1},see:s=>s.tot.ore||s.tot.ingot,make:1},
  {id:'blastfurnace',g:'Craft',n:'Blast furnace',d:'Turns iron ingots into steel, 60 seconds and 1 coal coke each.',c:{blastbrick:27},max:1,tool:1,see:s=>s.tot.ore||s.tot.ingot},
  {id:'wire',g:'Machines',n:'Copper wire',d:'1 copper ingot makes 2 wires.',c:{copperbar:1},see:s=>s.tot.redstone,make:2},
  {id:'coil',g:'Machines',n:'Copper coils',d:'Turn motion and heat into power.',c:{wire:8,ingot:1},see:s=>s.tot.redstone,make:1},
@@ -190,7 +189,11 @@ const AUTO={woods:{n:'Chop',ing:'chopping',can:()=>S.tot.wood>0},quarry:{n:'Mine
 const fresh=()=>({v:5,nid:1,fac:[],fid:1,scale:2,lvl:0,shut:[],dig:{on:true,t:0,left:0,n:0},cut:{on:true,t:0,n:0},power:0,clock:0,gen:{fuel:0,e:0,on:true,fu:'coal',pull:null},energy:MAX_ENERGY,prop:PROP_EVERY,dug:0,auto:'',autoT:0,fishT:-1,fishW:12,cropT:-1,at:'woods',have:zero(),tot:zero(),up:{},pick:0,axe:0,depth:0,tab:'Craft',jobs:{},m:[],t:{woods:{k:'tree',hp:24},quarry:{k:'stone',hp:24},hunt:{k:'deer',hp:60}},time:Date.now()});
 let S=fresh(), held='', last=0, wiped=0;
 const lv=i=>S.up[i]||0;
-const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;const r={...f,...o,have:{...f.have,...o.have},tot:{...f.tot,...o.tot},up:Object.fromEntries(Object.entries(o.up||{}).filter(([k])=>ITEMS.some(u=>u.id===k)).map(([k,n])=>[k,Math.min(n,ITEMS.find(u=>u.id===k).max||n)])),t:{...f.t,...o.t}};
+const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;
+ const bars=o.have.grate>0?Math.ceil(o.have.grate*6/16):0,batch=o.jobs?.grate?.n>=1?Math.floor(o.jobs.grate.n)*6:0,own=t=>o.up?.[tierId(t,'grate')]?1:0; // iron bars are gone: hand back what they and their barrel cost
+ const back={ingot:bars+batch+8*own('iron'),plank:24*own('barrel'),goldbar:8*own('gold'),diamond:4*own('diamond')};
+ o={...o,have:{...o.have},tot:{...o.tot}};delete o.have.grate;delete o.tot.grate;for(const k in back)if(back[k])o.have[k]=(o.have[k]||0)+back[k];
+ const r={...f,...o,have:{...f.have,...o.have},tot:{...f.tot,...o.tot},up:Object.fromEntries(Object.entries(o.up||{}).filter(([k])=>ITEMS.some(u=>u.id===k)).map(([k,n])=>[k,Math.min(n,ITEMS.find(u=>u.id===k).max||n)])),t:{...f.t,...o.t}};
  for(const a of['have','tot'])for(const k in r[a])if(!Number.isFinite(r[a][k])||!(k in RES))return null;
  for(const k of['depth','pick','axe','time','power','clock','energy','prop','dug','autoT','fishT','fishW','cropT'])if(!Number.isFinite(r[k]))return null;
  for(const k in r.up)if(!Number.isFinite(r.up[k]))return null;
