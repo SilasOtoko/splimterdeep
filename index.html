@@ -295,7 +295,9 @@ function autoRun(dt,closed){const a=S.auto;if(!a||!closed&&resting()||autoStuck(
  S.autoT+=dt;while(S.autoT>=AUTO_S&&!autoStuck()){S.autoT-=AUTO_S;work(a)}if(S.autoT>=AUTO_S)S.autoT=0}
 function farm(){if(waitFor('cropT'))return;if(S.cropT<0&&!lv('hoe')){say('You need a hoe to farm.');return}if(S.cropT<0){S.cropT=CROP_S;say('Crops planted.')}else{const n=Math.min(CROP_N,space('crop'));if(!n){say(noRoom('crop'));return}S.cropT=-1;gain('crop',n);say(`Harvested ${n} crops.${n<CROP_N?' The rest did not fit.':''}`)}save();draw()}
 function swing(a){
- const now=performance.now();if(now-last<85||a==='quarry'&&!S.pick)return;const no=stuck(a);if(no){held='';say(no);draw();return}last=now;busyUntil=Date.now()+AUTO_WAIT_MS;work(a);draw()}
+ const now=performance.now();if(now-last<85||a==='quarry'&&!S.pick)return;const no=stuck(a);if(no){held='';say(no);draw();return}last=now;busyUntil=Date.now()+AUTO_WAIT_MS;
+ if(AUTO[a]&&S.auto!==a&&AUTO[a].can()){S.auto=a;S.autoT=0;say(`Auto ${AUTO[a].ing} is on.`)} // working by hand also makes it the auto task
+ work(a);draw()}
 // One hit, by hand or on auto
 function work(a){
  if(a==='quarry'&&S.dug>=S.prop){S.have.wood-=PROP_LOGS;S.prop+=PROP_EVERY;say(`Used ${PROP_LOGS} wood logs for supports.`)}
@@ -529,7 +531,7 @@ function draw(){drawTiers();
  drawHit($('hw'),'woods');drawHit($('hq'),'quarry');drawHit($('hh'),'hunt');
  {const why=autoStuck(),any=Object.keys(AUTO).filter(k=>AUTO[k].can());$('au').hidden=!any.length;
   document.querySelectorAll('[data-au]').forEach(b=>{const k=b.dataset.au;b.hidden=!!k&&!any.includes(k);att(b,'aria-pressed',k===S.auto)});
-  set($('aut'),!S.auto?'Pick one task to run by itself. Chopping and mining go at a quarter of your speed.':why?`Stopped. ${why}`:resting()?'Paused while you work.':S.auto==='quarry'?`Mining at ${LEVELS[S.lvl].from} to ${LEVELS[S.lvl].to} m.`:S.auto==='woods'?'Chopping trees.':'Fishing.')}
+  set($('aut'),!S.auto?'Pick one task to run by itself, or start it by hand. Chopping and mining go at a quarter of your speed.':why?`Stopped. ${why}`:resting()?'Paused while you work.':S.auto==='quarry'?`Mining at ${LEVELS[S.lvl].from} to ${LEVELS[S.lvl].to} m.`:S.auto==='woods'?'Chopping trees.':'Fishing.')}
  {const e=$('bf'),on=S.auto==='fish',[bar,n,d]=e.children;bar.style.width=on?Math.min(100,(1-S.fishT/S.fishW)*100)+'%':0;n.style.color=COL.fish;
   set(n,on?'Fishing':'Go fishing');set(d,on?resting()?'Paused while you work':'Tap to stop':lv('pole')?`1 fish every ${FISH_S[0]} to ${FISH_S[1]} s`:'You need a fishing pole.');att(e,'aria-disabled',!on&&!lv('pole'));att(e,'aria-pressed',on)}
  drawWait($('bc'),S.cropT,CROP_S,COL.crop,['Plant crops',`${CROP_N} crops in ${CROP_S/60} min`],['Growing',dur(Math.ceil(S.cropT))+' left'],['Harvest',`+${CROP_N} crops`],lv('hoe')?'':'You need a hoe.');
