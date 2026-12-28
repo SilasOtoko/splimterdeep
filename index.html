@@ -60,7 +60,7 @@ textarea{display:block;width:100%;height:84px;background:#000;border:1px solid v
 <script>
 {
 /* ---------- Balance: tune everything here ---------- */
-const SWING_MS=250, OFFLINE_CAP=8*3600, SMELT_S=6, CRAFT_S=2, TOOL_S=4, STACK=64, AUTO_S=1, AUTO_WAIT_MS=3000, PACK=128, CHEST=256, BARREL=512, SWING_ENERGY=.2, MAX_ENERGY=100, PROP_EVERY=10, PROP_LOGS=2, SWORD=3, GEN_RATE=2.5, GEN_FUEL=120, GEN_STORE=1000, SUN_POWER=8, DIG_S=5, DIG_POWER=15, CUT_S=8, CUT_POWER=5, DAY_S=600, CROP_S=1800, CROP_N=10, FISH_S=[8,16];
+const SWING_MS=250, OFFLINE_CAP=8*3600, SMELT_S=6, CRAFT_S=2, TOOL_S=4, STACK=64, AUTO_S=1, AUTO_WAIT_MS=3000, PACK=128, CHEST=256, BARREL=512, SWING_ENERGY=.2, MAX_ENERGY=100, PROP_EVERY=10, PROP_LOGS=2, GEN_RATE=2.5, GEN_FUEL=120, GEN_STORE=1000, SUN_POWER=8, DIG_S=5, DIG_POWER=15, CUT_S=8, CUT_POWER=5, DAY_S=600, CROP_S=1800,  FISH_S=[8,16];
 const RES={wood:'Wood logs',plank:'Wood planks',stick:'Sticks',stone:'Stone',sand:'Sand',clay:'Clay',gravel:'Gravel',flint:'Flint',coal:'Coal',charcoal:'Charcoal',copper:'Copper ore',tin:'Tin ore',ore:'Iron ore',lead:'Lead ore',redstone:'Redstone',gold:'Gold ore',obsidian:'Obsidian',diamond:'Diamonds',copperbar:'Copper ingots',tinbar:'Tin ingots',ingot:'Iron ingots',brick:'Clay bricks',cokebrick:'Coke bricks',coke:'Coal coke',blastbrick:'Blast bricks',steel:'Steel ingots',leadbar:'Lead ingots',leaddust:'Lead dust',goldbar:'Gold ingots',glass:'Glass',coppernugget:'Copper nuggets',tinnugget:'Tin nuggets',ironnugget:'Iron nuggets',goldnugget:'Gold nuggets',golddust:'Gold dust',copperdust:'Copper dust',tindust:'Tin dust',irondust:'Iron dust',wire:'Copper wire',coil:'Copper coils',circuit:'Circuits',casing:'Machine casings',advcasing:'Advanced casings',crop:'Crops',fish:'Fish',meat:'Meat'};
 // Storage: an item with a barrel is kept only there. Other items share their group's chest, or the backpack if it has none
 const GROUPS={
@@ -98,7 +98,9 @@ const LEVELS=[
  {from:200,to:500,ore:14,redstone:9,coal:6,gold:5,copper:3,tin:3},
  {from:500,to:800,lead:10,ore:8,gold:7,redstone:6,coal:4,diamond:3},
  {from:800,to:1400,obsidian:8,redstone:8,gold:6,lead:6,diamond:5,ore:4}];
-const PICK=[0,2,2.5,3.125,3.90625,4.8828125], DEPTH=[0,...LEVELS.map(l=>l.to)], AXE=[1,2,2.5,3.125], TIER=['None','Wood','Stone','Iron','Steel','Diamond'];
+const PICK=[0,2,2.5,3.125,3.90625,4.8828125], DEPTH=[0,...LEVELS.map(l=>l.to)], AXE=[1,2,2.5,3.125,3.90625,4.8828125], TIER=['None','Wood','Stone','Iron','Steel','Diamond'];
+// Every tier is 25% better: sword damage, crops per harvest, and how fast fish bite
+const SWORD=[0,3,3.75,4.6875,5.859375,7.32421875], CROPS=[0,10,13,16,20,24], fishTimes=t=>FISH_S.map(s=>Math.round(s/1.25**(t-1)*10)/10);
 // only: recipe goes away once that thing is built. one: bought once. Otherwise repeatable, cost grows by k per level.
 let barrelFor='stone', tierFor=''; // picked in the barrel menus
 // Chest tiers, bought in order for each group. holds = total room afterwards
@@ -120,7 +122,7 @@ const ITEMS=[
  {id:'pick1',g:'Craft',n:'Wood pickaxe',d:'Lets you break stone and dig down to 50 m.',c:{plank:16,stick:2},see:s=>s.tot.stick,pick:1},
  {id:'axe1',g:'Craft',n:'Wood axe',d:'Chops twice as fast as fists.',c:{plank:24,stick:3},see:s=>s.pick>0,axe:1},
  {id:'sword',g:'Craft',n:'Wood sword',d:'Lets you hunt deer for meat.',c:{plank:8,stick:1},max:1,tool:1,see:s=>s.tot.stick},
- {id:'pole',g:'Craft',n:'Fishing pole',d:'Lets you fish, as your auto task.',c:{stick:12},max:1,tool:1,see:s=>s.tot.stick},
+ {id:'pole',g:'Craft',n:'Wood fishing pole',d:'Lets you fish, as your auto task.',c:{stick:12},max:1,tool:1,see:s=>s.tot.stick},
  {id:'hoe',g:'Craft',n:'Wood hoe',d:'Lets you plant and harvest crops.',c:{plank:8,stick:2},max:1,tool:1,see:s=>s.tot.stick},
  {id:'furnace',g:'Craft',n:'Furnace',d:'Smelts ores into ingots, clay into bricks, sand into glass and wood logs into charcoal, 6 seconds each. 1 coal or charcoal smelts 8 items.',c:{stone:25},max:1,tool:1,see:s=>s.tot.stone},
  {id:'hammer',g:'Craft',n:'Iron hammer',d:'Lets you crush stone into gravel and gravel into sand, and break iron ingots into nuggets.',c:{ingot:4,stick:2},max:1,tool:1,see:s=>s.tot.ore||s.tot.ingot},
@@ -158,7 +160,15 @@ const ITEMS=[
  {id:'pick3',g:'Upgrades',n:'Iron pickaxe',d:'Hits 25% harder than stone, breaks redstone and gold, and digs down to 500 m.',c:{ingot:3,stick:2},see:s=>s.pick>1,pick:3},
  {id:'pick4',g:'Upgrades',n:'Steel pickaxe',d:'Hits 25% harder than iron, breaks lead and diamond, and digs down to 800 m.',c:{steel:15,stick:2},see:s=>s.pick>2,pick:4},
  {id:'pick5',g:'Upgrades',n:'Diamond pickaxe',d:'Hits 25% harder than steel, breaks obsidian, and digs down to 1400 m.',c:{diamond:5,stick:2},see:s=>s.pick>3,pick:5},
- {id:'axe3',g:'Upgrades',n:'Iron axe',d:'Hits 25% harder than the stone axe.',c:{ingot:3,stick:4},see:s=>s.axe>1,axe:3}];
+ {id:'axe3',g:'Upgrades',n:'Iron axe',d:'Hits 25% harder than the stone axe.',c:{ingot:3,stick:4},see:s=>s.axe>1,axe:3},
+ {id:'axe4',g:'Upgrades',n:'Steel axe',d:'Hits 25% harder than the iron axe.',c:{steel:15,stick:4},see:s=>s.axe>2,axe:4},
+ {id:'axe5',g:'Upgrades',n:'Diamond axe',d:'Hits 25% harder than the steel axe.',c:{diamond:5,stick:4},see:s=>s.axe>3,axe:5},
+ // Tier 1 of these is 'sword', 'pole' and 'hoe' in Craft; tiers 2 to 5 are 'sword2' and so on
+ ...[['sword','sword',(t,p)=>`Hits deer 25% harder than the ${p} sword.`,{stone:8,ingot:3,steel:8,diamond:3},1],
+  ['pole','fishing pole',(t,p)=>`Fish bite 25% faster than with the ${p} pole: 1 every ${fishTimes(t).join(' to ')} s.`,{stone:6,ingot:3,steel:6,diamond:3},4],
+  ['hoe','hoe',t=>`Harvests ${CROPS[t]} crops at a time instead of ${CROPS[t-1]}.`,{stone:8,ingot:3,steel:8,diamond:3},2]].flatMap(([k,n,d,c,st])=>Object.keys(c).map((mat,i)=>{const t=i+2;
+   return{id:k+t,g:'Upgrades',n:TIER[t]+' '+n,d:d(t,TIER[t-1].toLowerCase()),c:{[mat]:c[mat],stick:st},max:1,tool:1,see:s=>s.up[t>2?k+(t-1):k]}}))];
+const toolTier=k=>lv(k)?[5,4,3,2].find(t=>lv(k+t))||1:0;
 
 const FOOD={crop:10,fish:20,meat:25}; // energy each one gives
 // Machines work through a queue, first in, first out. make = input -> output, fuels = what it can burn, per = items one piece of fuel smelts (1 if left out), s = seconds per item, power = power per second while running, out = how many each item makes (amt = exceptions), need = items used at a time, rand = inputs with a random result, tell = show the recipe
@@ -274,7 +284,7 @@ const NEW={wood:'Your first log. Cut it into planks.',stone:'Stone! Ten of these
 const yields=by=>Array.isArray(by)?by[0]+Math.floor(Math.random()*(by[1]-by[0]+1)):by; // [1,3] means 1 to 3
 const drop=k=>{const g=BLOCKS[k].give;if(gain(g,yields(BLOCKS[k].by))&&NEW[g])say(NEW[g]);
  if(k==='gravel'&&(!S.tot.flint&&S.tot.gravel>=3||Math.random()<.3)){if(gain('flint'))say(NEW.flint);return 'flint'}};
-const power=a=>a==='quarry'?PICK[S.pick]:a==='hunt'?SWORD:tired()?1:AXE[S.axe];
+const power=a=>a==='quarry'?PICK[S.pick]:a==='hunt'?SWORD[Math.max(1,toolTier('sword'))]:tired()?1:AXE[S.axe];
 const tired=()=>S.energy<SWING_ENERGY;
 const noProps=()=>S.dug>=S.prop&&S.have.wood<PROP_LOGS;
 // With no energy you can still chop, at 1 damage, but only until you own a food tool, so nobody gets stuck
@@ -283,7 +293,7 @@ const stuck=a=>a==='hunt'?(lv('sword')?'':'You need a sword to hunt.'):a==='wood
 const waitFor=k=>S[k]>0;
 function eat(k){if(S.have[k]<1||S.energy>=MAX_ENERGY)return;S.have[k]--;S.energy=Math.min(MAX_ENERGY,S.energy+FOOD[k]);save();draw()}
 // fishT = seconds to the next catch, or -1 before the first cast
-const bite=()=>S.fishW=FISH_S[0]+Math.random()*(FISH_S[1]-FISH_S[0]);
+const bite=()=>{const[a,b]=fishTimes(Math.max(1,toolTier('pole')));return S.fishW=a+Math.random()*(b-a)};
 let busyUntil=0; // doing something by hand pauses the auto task for a moment
 const resting=()=>Date.now()<busyUntil;
 const autoStuck=()=>{const a=S.auto;return !a?'':a==='fish'?(space('fish')?'':noRoom('fish')):tired()?'Too tired. Eat something first.':a==='woods'&&!space('wood')?noRoom('wood'):stuck(a)};
@@ -293,7 +303,7 @@ const fish=()=>setAuto(S.auto==='fish'?'':'fish');
 function autoRun(dt,closed){const a=S.auto;if(!a||!closed&&resting()||autoStuck())return;
  if(a==='fish'){if(closed&&S.have.fish>=STACK)return;S.fishT-=dt;while(S.fishT<=0){S.fishT+=bite();if(closed&&S.have.fish>=STACK)break;if(gain('fish'))say('Your first fish.')}return}
  S.autoT+=dt;while(S.autoT>=AUTO_S&&!autoStuck()){S.autoT-=AUTO_S;work(a)}if(S.autoT>=AUTO_S)S.autoT=0}
-function farm(){if(waitFor('cropT'))return;if(S.cropT<0&&!lv('hoe')){say('You need a hoe to farm.');return}if(S.cropT<0){S.cropT=CROP_S;say('Crops planted.')}else{const n=Math.min(CROP_N,space('crop'));if(!n){say(noRoom('crop'));return}S.cropT=-1;gain('crop',n);say(`Harvested ${n} crops.${n<CROP_N?' The rest did not fit.':''}`)}save();draw()}
+function farm(){if(waitFor('cropT'))return;if(S.cropT<0&&!lv('hoe')){say('You need a hoe to farm.');return}if(S.cropT<0){S.cropT=CROP_S;say('Crops planted.')}else{const all=CROPS[Math.max(1,toolTier('hoe'))],n=Math.min(all,space('crop'));if(!n){say(noRoom('crop'));return}S.cropT=-1;gain('crop',n);say(`Harvested ${n} crops.${n<all?' The rest did not fit.':''}`)}save();draw()}
 function swing(a){
  const now=performance.now();if(now-last<85||a==='quarry'&&!S.pick)return;const no=stuck(a);if(no){held='';say(no);draw();return}last=now;busyUntil=Date.now()+AUTO_WAIT_MS;
  if(AUTO[a]&&S.auto!==a&&AUTO[a].can()){S.auto=a;S.autoT=0;say(`Auto ${AUTO[a].ing} is on.`)} // working by hand also makes it the auto task
@@ -534,8 +544,8 @@ function draw(){drawTiers();
   document.querySelectorAll('[data-ab]').forEach(b=>{const k=b.dataset.ab;b.hidden=!any.includes(k);att(b,'aria-pressed',k===S.auto)});
   set($('aut'),!S.auto?'Pick one task to run by itself, or start it by hand. Chopping and mining go at a quarter of your speed.':why?`Stopped. ${why}`:resting()?'Paused while you work.':S.auto==='quarry'?`Mining at ${LEVELS[S.lvl].from} to ${LEVELS[S.lvl].to} m.`:S.auto==='woods'?'Chopping trees.':'Fishing.')}
  {const e=$('bf'),on=S.auto==='fish',[bar,n,d]=e.children;bar.style.width=on?Math.min(100,(1-S.fishT/S.fishW)*100)+'%':0;n.style.color=COL.fish;
-  set(n,on?'Fishing':'Go fishing');set(d,on?resting()?'Paused while you work':'Tap to stop':lv('pole')?`1 fish every ${FISH_S[0]} to ${FISH_S[1]} s`:'You need a fishing pole.');att(e,'aria-disabled',!on&&!lv('pole'));att(e,'aria-pressed',on)}
- drawWait($('bc'),S.cropT,CROP_S,COL.crop,['Plant crops',`${CROP_N} crops in ${CROP_S/60} min`],['Growing',dur(Math.ceil(S.cropT))+' left'],['Harvest',`+${CROP_N} crops`],lv('hoe')?'':'You need a hoe.');
+  set(n,on?'Fishing':'Go fishing');set(d,on?resting()?'Paused while you work':'Tap to stop':lv('pole')?`1 fish every ${fishTimes(toolTier('pole')).join(' to ')} s`:'You need a fishing pole.');att(e,'aria-disabled',!on&&!lv('pole'));att(e,'aria-pressed',on)}
+ drawWait($('bc'),S.cropT,CROP_S,COL.crop,['Plant crops',`${CROPS[toolTier('hoe')]} crops in ${CROP_S/60} min`],['Growing',dur(Math.ceil(S.cropT))+' left'],['Harvest',`+${CROPS[Math.max(1,toolTier('hoe'))]} crops`],lv('hoe')?'':'You need a hoe.');
  set($('ev'),`${Math.ceil(S.energy)} / ${MAX_ENERGY}`);$('eb').style.width=S.energy/MAX_ENERGY*100+'%';
  document.querySelectorAll('[data-f]').forEach(e=>{const k=e.dataset.f;set(e.firstChild,`${RES[k]}: ${fmt(S.have[k])}`);att(e,'aria-disabled',S.have[k]<1||S.energy>=MAX_ENERGY)});
  {const at=S.pick&&lowest()&&S.depth>=DEPTH[S.pick],nx=DEPTH.findIndex((d,i)=>i>S.pick&&d>S.depth);$('lim').hidden=!at;if(at)set($('lim'),`Your ${TIER[S.pick].toLowerCase()} pickaxe can't dig any deeper, but you can keep mining here.${nx>0?` ${TIER[nx]} reaches ${DEPTH[nx]} m.`:''}`)}
@@ -553,7 +563,7 @@ function draw(){drawTiers();
  {const bk=$('bk'),seen=LIST.filter(k=>S.tot[k]&&!lv('barrel-'+k)),key=seen.join();$('barrels').hidden=!S.tot.plank||!seen.length;if(bk.dataset.k!==key){bk.dataset.k=key;bk.innerHTML=seen.map(k=>`<option value="${k}">${RES[k]}</option>`).join('');if(!seen.includes(barrelFor))barrelFor=seen[0]||'stone';bk.value=barrelFor}}
  const own=LIST.filter(k=>S.have[k]>=1),tw=$('tw'),key=own.join();if(tw.dataset.k!==key){const v=tw.value;tw.dataset.k=key;tw.innerHTML='<option value="">Choose an item</option>'+own.map(k=>`<option value="${k}">${RES[k]}</option>`).join('');if(own.includes(v))tw.value=v}
  $('toss').hidden=!own.length&&!thrown;$('un').hidden=!thrown;
- $('inv').hidden=!S.tot.wood;set($('gear'),`Axe: ${TIER[S.axe].toLowerCase()}. Pickaxe: ${TIER[S.pick].toLowerCase()}.${[['sword','wood sword'],['pole','fishing pole'],['hoe','wood hoe'],['hammer','iron hammer']].filter(x=>lv(x[0])).map(x=>' '+x[1][0].toUpperCase()+x[1].slice(1)+'.').join('')}`);
+ $('inv').hidden=!S.tot.wood;set($('gear'),[['Pickaxe',S.pick],['Axe',S.axe],['Sword',toolTier('sword')],['Fishing pole',toolTier('pole')],['Hoe',toolTier('hoe')]].filter(([,t],i)=>i<2||t).map(([n,t])=>`${n}: ${TIER[t].toLowerCase()}.`).join(' ')+(lv('hammer')?' Iron hammer.':''));
  const vis={Settings:1,Craft:1,Upgrades:LIST.some(k=>lv('barrel-'+k)),Processing:Object.keys(MACH).some(lv),Factories:lv('pipes')},n={},any={};
  for(const u of ITEMS){const e=$('u-'+u.id),done=owned(u),show=!!u.see(S)&&!((u.pick||u.axe||u.tool)&&done)&&!(u.only&&lv(u.only)&&spare(u.only));e.hidden=!show;if(!show)continue;
   vis[u.g]=any[u.g]=1;if(!done&&!u.make&&!busy(u)&&can(u))n[u.g]=(n[u.g]||0)+1;
