@@ -86,7 +86,7 @@ const BLOCKS={
  tin:{n:'Tin vein',hp:42,give:'tin',from:55,pick:2},
  lead:{n:'Lead vein',hp:80,give:'lead',from:500,pick:4},
  redstone:{n:'Redstone vein',hp:70,give:'redstone',by:4,from:500,pick:4},
- gold:{n:'Gold vein',hp:90,give:'gold',from:300,pick:3},
+ gold:{n:'Gold vein',hp:90,give:'gold',from:500,pick:4},
  obsidian:{n:'Obsidian',hp:160,give:'obsidian',from:800,pick:5},
  diamond:{n:'Diamond vein',hp:120,give:'diamond',from:650,pick:4},
  ore:{n:'Iron vein',hp:56,give:'ore',from:60,pick:2}};
@@ -94,7 +94,7 @@ const BLOCKS={
 const LEVELS=[
  {from:0,to:50,sand:12,clay:12,gravel:10,coal:10},
  {from:50,to:200,coal:14,copper:10,tin:10,ore:6,gravel:4},
- {from:200,to:500,ore:14,coal:6,gold:5,copper:3,tin:3},
+ {from:200,to:500,ore:14,coal:6,copper:3,tin:3},
  {from:500,to:800,lead:10,ore:8,redstone:9,gold:7,coal:4,diamond:3},
  {from:800,to:1400,obsidian:8,redstone:8,gold:6,lead:6,diamond:5,ore:4}];
 const PICK=[0,2,2.5,3.125,3.90625,4.8828125], DEPTH=[0,...LEVELS.map(l=>l.to)], AXE=[1,2,2.5,3.125,3.90625,4.8828125], TIER=['None','Wood','Stone','Iron','Steel','Diamond'];
@@ -154,8 +154,8 @@ const ITEMS=[
  {id:'pipes',g:'Upgrades',n:'Pipes',d:'Connects your machines and heat generators to your storage. Tell a machine how many items to pull, and it keeps loading itself until they are done.',c:{copperbar:16,ingot:8,circuit:2},max:1,tool:1,see:s=>s.tot.steel},
  {id:'pick2',g:'Upgrades',n:'Stone pickaxe',d:'Hits 25% harder than wood, breaks copper, tin and iron, and digs down to 200 m.',c:{stone:10,wood:1},see:s=>s.pick>0,pick:2},
  {id:'axe2',g:'Upgrades',n:'Stone axe',d:'Hits 25% harder than the wood axe.',c:{stone:14,wood:1},see:s=>s.axe>0,axe:2},
- {id:'pick3',g:'Upgrades',n:'Iron pickaxe',d:'Hits 25% harder than stone, breaks gold, and digs down to 500 m.',c:{ingot:3,wood:1},see:s=>s.pick>1,pick:3},
- {id:'pick4',g:'Upgrades',n:'Steel pickaxe',d:'Hits 25% harder than iron, breaks lead, redstone and diamond, and digs down to 800 m.',c:{steel:15,wood:1},see:s=>s.pick>2,pick:4},
+ {id:'pick3',g:'Upgrades',n:'Iron pickaxe',d:'Hits 25% harder than stone and digs down to 500 m, where there is more iron.',c:{ingot:3,wood:1},see:s=>s.pick>1,pick:3},
+ {id:'pick4',g:'Upgrades',n:'Steel pickaxe',d:'Hits 25% harder than iron, breaks gold, lead, redstone and diamond, and digs down to 800 m.',c:{steel:15,wood:1},see:s=>s.pick>2,pick:4},
  {id:'pick5',g:'Upgrades',n:'Diamond pickaxe',d:'Hits 25% harder than steel, breaks obsidian, and digs down to 1400 m.',c:{diamond:5,wood:1},see:s=>s.pick>3,pick:5},
  {id:'axe3',g:'Upgrades',n:'Iron axe',d:'Hits 25% harder than the stone axe.',c:{ingot:3,wood:1},see:s=>s.axe>1,axe:3},
  {id:'axe4',g:'Upgrades',n:'Steel axe',d:'Hits 25% harder than the iron axe.',c:{steel:15,wood:1},see:s=>s.axe>2,axe:4},
@@ -449,7 +449,7 @@ function drawProblems(fresh){const now=Date.now(),p=problems();if(fresh)alerts={
  const news=on.filter(a=>!a.told);if(news.length){news.forEach(a=>a.told=true);$('heard').textContent=news.map(a=>a.text).join(' ')}} // screen readers hear each problem once
 const goal=()=>!S.tot.wood?'Punch the tree: tap the button, or press and hold.':!S.pick?'Get 4 wood for a wood pickaxe.':S.pick<2?'Dig 10 stone for a stone pickaxe.':
  S.depth<6?'Dig to 6 m, where clay starts.':S.depth<12?'Dig to 12 m, where gravel starts.':!S.tot.coal?'Dig to 25 m and look for dark seams.':!S.tot.copper?'Dig to 50 m, where copper and tin start.':!S.tot.ore?'Dig to 60 m, where iron starts.':
- !lv('furnace')?'Build a furnace to smelt your iron.':S.pick<3?'Smelt 3 iron ingots for an iron pickaxe.':!S.tot.gold?'Dig to 300 m, where gold starts.':!lv('cokeoven')?S.have.cokebrick>=27?'Build the coke oven.':'Craft 27 coke bricks for a coke oven. Sand and clay are at 0 to 50 m.':!S.tot.coke?'Bake coal into coke in the coke oven.':!lv('blastfurnace')&&S.have.blastbrick>=27?'Build the blast furnace.':!lv('blastfurnace')&&!lv('hammer')&&!S.have.ironnugget?'Craft an iron hammer to get iron nuggets for blast bricks.':!lv('blastfurnace')?'Craft 27 blast bricks for a blast furnace. Clay is at 0 to 50 m.':!S.tot.steel?'Turn iron ingots into steel in the blast furnace.':S.pick<4?'Make 15 steel ingots for a steel pickaxe.':!S.tot.redstone||!S.tot.lead?'Dig past 500 m, where redstone and lead start.':!lv('heatgen')?'Build a heat generator in Machines.':!lv('crusher')?'Build a crusher to double your ingots.':!lv('efurnace')?'Build an electric furnace.':!lv('pipes')?'Make pipes so your machines can load themselves.':S.fid<2&&S.m.length>1?'Link two machines in the Factories tab.':!lv('autoquarry')?'Build a quarry to dig for you.':!lv('wind')&&!lv('solar')?'Build a wind turbine or solar panel for power without fuel.':!lv('treecutter')?'Build a tree cutter to keep the quarry in wood.':!lv('advcrusher')?'Build an advanced crusher to get metal from plain stone.':!lv('press')?'Build a mechanical press to turn nuggets into ingots.':S.depth<650?'Dig to 650 m, where diamonds start.':S.pick<5?'Find 5 diamonds for a diamond pickaxe.':S.depth<800?'Dig to 800 m, where obsidian starts.':S.depth<1400?'Reach 1400 m with your diamond pickaxe.':'You reached 1400 m, the end for now. Keep digging if you like.';
+ !lv('furnace')?'Build a furnace to smelt your iron.':S.pick<3?'Smelt 3 iron ingots for an iron pickaxe.':!lv('cokeoven')?S.have.cokebrick>=27?'Build the coke oven.':'Craft 27 coke bricks for a coke oven. Sand and clay are at 0 to 50 m.':!S.tot.coke?'Bake coal into coke in the coke oven.':!lv('blastfurnace')&&S.have.blastbrick>=27?'Build the blast furnace.':!lv('blastfurnace')&&!lv('hammer')&&!S.have.ironnugget?'Craft an iron hammer to get iron nuggets for blast bricks.':!lv('blastfurnace')?'Craft 27 blast bricks for a blast furnace. Clay is at 0 to 50 m.':!S.tot.steel?'Turn iron ingots into steel in the blast furnace.':S.pick<4?'Make 15 steel ingots for a steel pickaxe.':!S.tot.redstone||!S.tot.lead||!S.tot.gold?'Dig past 500 m, where gold, lead and redstone start.':!lv('heatgen')?'Build a heat generator in Machines.':!lv('crusher')?'Build a crusher to double your ingots.':!lv('efurnace')?'Build an electric furnace.':!lv('pipes')?'Make pipes so your machines can load themselves.':S.fid<2&&S.m.length>1?'Link two machines in the Factories tab.':!lv('autoquarry')?'Build a quarry to dig for you.':!lv('wind')&&!lv('solar')?'Build a wind turbine or solar panel for power without fuel.':!lv('treecutter')?'Build a tree cutter to keep the quarry in wood.':!lv('advcrusher')?'Build an advanced crusher to get metal from plain stone.':!lv('press')?'Build a mechanical press to turn nuggets into ingots.':S.depth<650?'Dig to 650 m, where diamonds start.':S.pick<5?'Find 5 diamonds for a diamond pickaxe.':S.depth<800?'Dig to 800 m, where obsidian starts.':S.depth<1400?'Reach 1400 m with your diamond pickaxe.':'You reached 1400 m, the end for now. Keep digging if you like.';
 
 /* ---------- Interface ---------- */
 const TABS=['Craft','Processing','Factories','Machines','Upgrades','Settings'];
