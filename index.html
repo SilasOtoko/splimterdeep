@@ -94,7 +94,7 @@ const BLOCKS={
 const LEVELS=[
  {from:0,to:50,sand:12,clay:12,gravel:10,coal:10},
  {from:50,to:200,coal:14,copper:10,tin:10,ore:6,gravel:4},
- {from:200,to:500,ore:14,coal:6,copper:3,tin:3},
+ {from:200,to:500,ore:22,coal:16,copper:5,tin:5},
  {from:500,to:800,lead:10,ore:8,redstone:9,gold:7,coal:4,diamond:3},
  {from:800,to:1400,obsidian:8,redstone:8,gold:6,lead:6,diamond:5,ore:4}];
 const PICK=[0,2,2.5,3.125,3.90625,4.8828125], DEPTH=[0,...LEVELS.map(l=>l.to)], AXE=[1,2,2.5,3.125,3.90625,4.8828125], TIER=['None','Wood','Stone','Iron','Steel','Diamond'];
@@ -154,7 +154,7 @@ const ITEMS=[
  {id:'pipes',g:'Upgrades',n:'Pipes',d:'Connects your machines and heat generators to your storage. Tell a machine how many items to pull, and it keeps loading itself until they are done.',c:{copperbar:16,ingot:8,circuit:2},max:1,tool:1,see:s=>s.tot.steel},
  {id:'pick2',g:'Upgrades',n:'Stone pickaxe',d:'Hits 25% harder than wood, breaks copper, tin and iron, and digs down to 200 m.',c:{stone:10,wood:1},see:s=>s.pick>0,pick:2},
  {id:'axe2',g:'Upgrades',n:'Stone axe',d:'Hits 25% harder than the wood axe.',c:{stone:14,wood:1},see:s=>s.axe>0,axe:2},
- {id:'pick3',g:'Upgrades',n:'Iron pickaxe',d:'Hits 25% harder than stone and digs down to 500 m, where there is more iron.',c:{ingot:3,wood:1},see:s=>s.pick>1,pick:3},
+ {id:'pick3',g:'Upgrades',n:'Iron pickaxe',d:'Hits 25% harder than stone and digs down to 500 m, where iron and coal are most common.',c:{ingot:3,wood:1},see:s=>s.pick>1,pick:3},
  {id:'pick4',g:'Upgrades',n:'Steel pickaxe',d:'Hits 25% harder than iron, breaks gold, lead, redstone and diamond, and digs down to 800 m.',c:{steel:15,wood:1},see:s=>s.pick>2,pick:4},
  {id:'pick5',g:'Upgrades',n:'Diamond pickaxe',d:'Hits 25% harder than steel, breaks obsidian, and digs down to 1400 m.',c:{diamond:5,wood:1},see:s=>s.pick>3,pick:5},
  {id:'axe3',g:'Upgrades',n:'Iron axe',d:'Hits 25% harder than the stone axe.',c:{ingot:3,wood:1},see:s=>s.axe>1,axe:3},
