@@ -17,7 +17,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:bas
 .res{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
 .res li{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid #303030;padding:4px 0}
 .res b{font-variant-numeric:tabular-nums;text-align:right}
-#pk{font-weight:400;color:var(--dim)}#pk.full{color:#ff9d8a}#inv details{margin-top:8px;padding-top:0}#inv summary{font-size:14px;line-height:36px;cursor:pointer}#inv summary span{color:var(--dim);font-weight:400}#barrels,#tiers{margin-top:20px}#tn2{margin:0 0 8px}#tw,#bk,#tk{display:block;width:100%;min-height:44px;margin:4px 0 8px;padding:6px 10px;font:inherit;font-size:16px;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:4px}#gear{color:var(--dim);font-size:14px;margin-top:8px}
+#pk{font-weight:400;color:var(--dim)}#pk.full{color:#ff9d8a}#inv details{margin-top:8px;padding-top:0}#inv summary{font-size:14px;line-height:36px;cursor:pointer}#inv summary span{color:var(--dim);font-weight:400}#tw{display:block;width:100%;min-height:44px;margin:4px 0 8px;padding:6px 10px;font:inherit;font-size:16px;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:4px}#gear{color:var(--dim);font-size:14px;margin-top:8px}
 #areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}#depth{font-size:20px;font-weight:700;margin-bottom:8px}
 .hit{position:relative;display:block;width:100%;min-height:76px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .hit:active{border-color:#fff}.hit i{position:absolute;inset:0 auto 0 0;background:#3b4a3d}.hit span{position:relative;display:block}.hit span+span{font-size:13px;color:#d2d2d2}
@@ -38,7 +38,7 @@ textarea{display:block;width:100%;height:84px;background:#000;border:1px solid v
 </style></head><body>
 <main id="app">
 <header><h1>Splinterdeep</h1><p id="goal"></p><section id="trouble" aria-label="Problems" hidden><ul id="alerts"></ul></section><p id="heard" class="sr" role="status"></p><p id="msg" role="status"></p></header>
-<section aria-label="Resources" id="inv"><h2>Backpack <span id="pk"></span></h2><ul class="res" id="res"></ul><details id="g-barrels" data-g="barrels" hidden><summary>Barrels</summary><ul class="res"></ul></details><div id="chests"></div>
+<section aria-label="Resources" id="inv"><h2>Storage <span id="pk"></span></h2><ul class="res" id="res"></ul>
 <details id="toss"><summary>Throw items away</summary><label for="tw">Item</label><select id="tw"></select><div class="wrap"><button data-tw="1">Throw 1</button><button data-tw="64">Throw 64</button><button data-tw="all">Throw all</button><button id="un" hidden>Undo</button></div></details><p id="gear"></p></section>
 <section aria-label="Actions">
 <section id="en" aria-label="Energy"><div><b>Energy</b> <span id="ev"></span></div><div class="bar"><i id="eb"></i></div><div class="many" id="eat"></div></section>
@@ -60,18 +60,9 @@ textarea{display:block;width:100%;height:84px;background:#000;border:1px solid v
 <script>
 {
 /* ---------- Balance: tune everything here ---------- */
-const SWING_MS=250, OFFLINE_CAP=8*3600, SMELT_S=6, CRAFT_S=2, TOOL_S=4, STACK=64, AUTO_S=1, AUTO_WAIT_MS=3000, PACK=128, CHEST=256, BARREL=512, SWING_ENERGY=.2, MAX_ENERGY=100, PROP_EVERY=10, PROP_LOGS=2, GEN_RATE=2.5, GEN_FUEL=120, GEN_STORE=1000, SUN_POWER=8, DIG_S=5, DIG_POWER=15, CUT_S=8, CUT_POWER=5, DAY_S=600, CROP_S=1800,  FISH_S=[8,16];
+const SWING_MS=250, OFFLINE_CAP=8*3600, SMELT_S=6, CRAFT_S=2, TOOL_S=4, STACK=64, AUTO_S=1, AUTO_WAIT_MS=3000, PACK=128, CHEST=256, BARREL=64, SWING_ENERGY=.2, MAX_ENERGY=100, PROP_EVERY=10, PROP_LOGS=2, GEN_RATE=2.5, GEN_FUEL=120, GEN_STORE=1000, SUN_POWER=8, DIG_S=5, DIG_POWER=15, CUT_S=8, CUT_POWER=5, DAY_S=600, CROP_S=1800,  FISH_S=[8,16];
 const RES={wood:'Wood',stone:'Stone',sand:'Sand',clay:'Clay',gravel:'Gravel',flint:'Flint',grog:'Grog (shattered pottery)',refclay:'Refractory clay',searedbrick:'Seared bricks',coal:'Coal',charcoal:'Charcoal',copper:'Copper ore',tin:'Tin ore',ore:'Iron ore',lead:'Lead ore',redstone:'Redstone',gold:'Gold ore',obsidian:'Obsidian',diamond:'Diamonds',copperbar:'Copper ingots',tinbar:'Tin ingots',bronze:'Bronze ingots',ingot:'Iron ingots',brick:'Clay bricks',cokebrick:'Coke bricks',coke:'Coal coke',blastbrick:'Blast bricks',steel:'Steel ingots',leadbar:'Lead ingots',leaddust:'Crushed lead',goldbar:'Gold ingots',glass:'Glass',coppernugget:'Copper nuggets',tinnugget:'Tin nuggets',ironnugget:'Iron nuggets',goldnugget:'Gold nuggets',golddust:'Crushed gold',copperdust:'Crushed copper',tindust:'Crushed tin',irondust:'Crushed iron',wire:'Copper wire',coil:'Copper coils',circuit:'Circuits',casing:'Machine casings',advcasing:'Advanced casings',crop:'Crops',fish:'Fish',meat:'Meat'};
-// Storage: an item with a barrel is kept only there. Other items share their group's chest, or the backpack if it has none
-const GROUPS={
- wood:{n:'wood and fuel',k:['wood','coal','charcoal','coke']},
- stone:{n:'stone',k:['stone','gravel','sand','clay','flint','glass','brick','grog','refclay','searedbrick','cokebrick','blastbrick']},
- ore:{n:'ore',k:['copper','tin','ore','lead','gold','copperdust','tindust','irondust','leaddust','golddust']},
- metal:{n:'metal',k:['copperbar','tinbar','bronze','ingot','steel','leadbar','goldbar','coppernugget','tinnugget','ironnugget','goldnugget']},
- gem:{n:'valuables',k:['redstone','obsidian','diamond']},
- part:{n:'machine parts',k:['wire','coil','circuit','casing','advcasing']},
- food:{n:'food',k:['crop','fish','meat']}};
-const GROUP_OF=Object.fromEntries(Object.entries(GROUPS).flatMap(([g,G])=>G.k.map(k=>[k,g])));
+// Everything shares one storage: PACK to start with, plus BARREL or CHEST for each one built
 const COL={wood:'#dd9a66',stone:'#b9b9b9',sand:'#ead9a0',clay:'#a9c0c9',gravel:'#c9aa9c',flint:'#8fbbe6',grog:'#cf9a80',refclay:'#cfc0a6',searedbrick:'#b3a6b0',bronze:'#e0a458',coal:'#a79dbb',charcoal:'#bda58f',copper:'#ff8a4c',tin:'#cfe0e6',ore:'#eeb3a2',lead:'#9fb0dc',redstone:'#ff6b6b',gold:'#ffd84a',obsidian:'#b48af0',diamond:'#7df0ea',copperbar:'#ffa877',tinbar:'#e4f0f4',ingot:'#ffffff',brick:'#e58d74',cokebrick:'#d3a98c',coke:'#a5a5b5',blastbrick:'#e0a05c',steel:'#a9cdf5',leadbar:'#b3c1ee',leaddust:'#a3b2dd',goldbar:'#ffe27a',glass:'#cdeef2',coppernugget:'#ffa06a',tinnugget:'#dbe9ee',ironnugget:'#eec3b6',goldnugget:'#ffe066',golddust:'#f0cf5a',copperdust:'#ff9d6b',tindust:'#d5e3e8',irondust:'#e3b3a6',wire:'#ffb48a',coil:'#f59a5c',circuit:'#8fe0a0',casing:'#c3cede',advcasing:'#a9b8ea',crop:'#c9dc7a',fish:'#8ed0e0',meat:'#f09a9a'};
 // from = depth you must have reached before a block appears, by = amount dropped, or [least, most], pick = pickaxe tier needed
 const BLOCKS={
@@ -102,13 +93,12 @@ const PICK=[0,2,2.5,3.125,3.90625,4.8828125,6.103515625], DEPTH=[0,...LEVELS.map
 // Every tier is 25% better: sword damage, crops per harvest, and how fast fish come in
 const SWORD=[0,3,3.75,4.6875,5.859375,7.32421875,9.1552734375], CROPS=[0,10,13,16,20,24,31], fishTimes=t=>FISH_S.map(s=>Math.round(s/1.25**(t-1)*10)/10);
 // only: recipe goes away once that thing is built. one: bought once. Otherwise repeatable, cost grows by k per level.
-let barrelFor='stone', tierFor=''; // picked in the barrel menus
-// Chest tiers, bought in order for each group. holds = total room afterwards
+// Only for reading older saves, which had a barrel for each item, a chest for each group, and upgrades for both
+const OLD_BARREL=512, OLD_CHESTS=['wood','stone','ore','metal','gem','part','food'];
 const CHESTS=[
  {id:'iron',n:'Iron',holds:896,c:{ingot:32}},
  {id:'gold',n:'Gold',holds:1792,c:{goldbar:32}},
  {id:'diamond',n:'Diamond',holds:3584,c:{diamond:16}}];
-// Barrel tiers. Each item has one barrel. from = the tier it upgrades, holds = capacity afterwards
 const TIERS=[
  {id:'iron',n:'Iron',from:'barrel',holds:1024,c:{ingot:8}},
  {id:'gold',n:'Gold',from:'iron',holds:2048,c:{goldbar:8}},
@@ -152,11 +142,8 @@ const ITEMS=[
  {id:'efurnace',g:'Machines',n:'Electric furnace',d:'Smelts everything the furnace does, twice as fast and with no fuel. Uses 5 power per second.',c:{casing:1,coil:2,circuit:1,brick:8},many:1,see:s=>s.tot.steel},
  {id:'treecutter',g:'Machines',n:'Tree cutter',d:`Cuts 1 wood every ${CUT_S} seconds. Uses ${CUT_POWER} power per second.`,c:{casing:1,coil:2,circuit:2,steel:3},max:1,tool:1,see:s=>s.tot.steel},
  {id:'autoquarry',g:'Machines',n:'Quarry',d:`Digs 1 block every ${DIG_S} seconds at the level you are mining and keeps everything it finds. Uses ${DIG_POWER} power per second, and ${PROP_LOGS} wood for supports every ${PROP_EVERY} blocks.`,c:{casing:4,coil:4,circuit:4,goldbar:4},max:1,tool:1,see:s=>s.tot.steel},
- ...Object.entries(GROUPS).flatMap(([g,G])=>{const all=G.k.map(k=>RES[k].toLowerCase()).join(', ');return[
-  {id:'chest-'+g,g:'Craft',n:`Wooden chest for ${G.n}`,d:`Holds ${CHEST} items in total, out of your backpack: ${all}.`,c:{wood:16,ingot:4},max:1,tool:1,see:s=>s.pick>0&&G.k.some(k=>s.tot[k])},
-  ...CHESTS.map((t,i)=>({id:t.id+'-'+g,g:'Upgrades',n:`${t.n} chest for ${G.n}`,d:`Upgrades your ${i?CHESTS[i-1].n.toLowerCase():'wooden'} chest to hold ${t.holds} items in total instead of ${i?CHESTS[i-1].holds:CHEST}: ${all}.`,c:t.c,max:1,tool:1,see:s=>s.up[(i?CHESTS[i-1].id:'chest')+'-'+g]}))]}),
- ...Object.keys(RES).map(k=>({id:'barrel-'+k,g:'Craft',barrel:k,n:'Barrel for '+RES[k].toLowerCase(),d:`Holds ${BARREL} ${RES[k].toLowerCase()} and nothing else, so it takes no room anywhere else.`,c:{wood:6},max:1,tool:1,see:()=>barrelFor===k})),
- ...Object.keys(RES).flatMap(k=>TIERS.map((t,i)=>({id:tierId(t.id,k),g:'Upgrades',tier:k,n:`${t.n} barrel for ${RES[k].toLowerCase()}`,d:`Upgrades your ${i?TIERS[i-1].n.toLowerCase():'wooden'} barrel to hold ${t.holds} instead of ${i?TIERS[i-1].holds:BARREL}.`,c:t.c,max:1,see:s=>tierFor===k&&lv(tierId(t.id,k))<lv(tierId(t.from,k))}))),
+ {id:'barrel',g:'Craft',n:'Barrel',d:`Adds ${BARREL} storage.`,c:{wood:6},see:s=>s.pick>0,make:1,store:BARREL},
+ {id:'chest',g:'Craft',n:'Chest',d:`Adds ${CHEST} storage.`,c:{wood:16,ingot:4},see:s=>s.pick>0,make:1,store:CHEST},
  {id:'pipes',g:'Upgrades',n:'Pipes',d:'Connects your machines and heat generators to your storage. Tell a machine how many items to pull, and it keeps loading itself until they are done.',c:{copperbar:16,ingot:8,circuit:2},max:1,tool:1,see:s=>s.tot.steel},
  {id:'pick2',g:'Upgrades',n:'Stone pickaxe',d:'Hits 25% harder than wood, breaks copper and tin, and digs down to 150 m.',c:{stone:10,wood:1},see:s=>s.pick>0,pick:2},
  {id:'axe2',g:'Upgrades',n:'Stone axe',d:'Hits 25% harder than the wood axe.',c:{stone:14,wood:1},see:s=>s.axe>0,axe:2},
@@ -204,7 +191,7 @@ const $=i=>document.getElementById(i), KEY='splinterdeep-factories-v1', OLD_KEY=
 const zero=()=>Object.fromEntries(Object.keys(RES).map(k=>[k,0]));
 // The one task that runs by itself. by hand is a swing every SWING_MS, on auto every AUTO_S seconds
 const AUTO={woods:{n:'Chop',ing:'chopping',can:()=>S.tot.wood>0},quarry:{n:'Mine',ing:'mining',can:()=>S.pick>0},fish:{n:'Fish',ing:'fishing',can:()=>lv('pole')>0}};
-const fresh=()=>({v:7,nid:1,fac:[],fid:1,scale:2,lvl:0,shut:[],dig:{on:true,t:0,left:0,n:0},cut:{on:true,t:0,n:0},power:0,clock:0,gen:{fuel:0,e:0,on:true,fu:'coal',pull:null},energy:MAX_ENERGY,prop:PROP_EVERY,dug:0,auto:'',autoT:0,fishT:-1,fishW:12,cropT:-1,at:'woods',have:zero(),tot:zero(),up:{},pick:0,axe:0,depth:0,tab:'Craft',jobs:{},m:[],t:{woods:{k:'tree',hp:24},quarry:{k:'stone',hp:24},hunt:{k:'deer',hp:60}},time:Date.now()});
+const fresh=()=>({v:8,nid:1,fac:[],fid:1,scale:2,lvl:0,dig:{on:true,t:0,left:0,n:0},cut:{on:true,t:0,n:0},power:0,clock:0,gen:{fuel:0,e:0,on:true,fu:'coal',pull:null},energy:MAX_ENERGY,prop:PROP_EVERY,dug:0,auto:'',autoT:0,fishT:-1,fishW:12,cropT:-1,at:'woods',have:zero(),tot:zero(),up:{},pick:0,axe:0,depth:0,tab:'Craft',jobs:{},m:[],t:{woods:{k:'tree',hp:24},quarry:{k:'stone',hp:24},hunt:{k:'deer',hp:60}},time:Date.now()});
 let S=fresh(), held='', last=0, wiped=0;
 const lv=i=>S.up[i]||0;
 // Planks and sticks are gone: turn them into wood, hand back what their barrels cost, and join the wood and fuel chests into one
@@ -248,10 +235,12 @@ const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;if(!(o.v>=6))o=
  {const x=o.dig||{},ok=(n,m)=>n>0&&n<=m?n:0;r.dig={on:x.on!==false,t:ok(x.t,1),left:Math.floor(ok(x.left,PROP_EVERY)),n:Math.floor(ok(x.n,1e12))};const y=o.cut||{};r.cut={on:y.on!==false,t:ok(y.t,1),n:Math.floor(ok(y.n,1e12))}}
  {const x=o.gen||{},ok=(n,m)=>n>0&&n<=m?n:0;r.gen={fuel:Math.floor(ok(x.fuel,1e6)),e:Math.min(GEN_FUEL,ok(x.e,1e6)),on:x.on!==false,fu:x.fu==='charcoal'?'charcoal':'coal',pull:['coal','charcoal'].includes(x.pull?.k)&&x.pull.n>=1&&x.pull.n<=1e9?{k:x.pull.k,n:Math.floor(x.pull.n)}:null};r.power=Math.max(0,r.power)}
  for(const k of['queue','sel','smelt','load'])delete r[k];
- for(const k in RES){const old=o.up||{},n=t=>+old[tierId(t,k)]||0,room=TIERS.reduce((a,t,i)=>a+n(t.id)*(t.holds-(i?TIERS[i-1].holds:BARREL)),BARREL*n('barrel')); // older saves could have several per item
-  let more=room>BARREL;for(const t of TIERS){const id=tierId(t.id,k);if(more)r.up[id]=1;else delete r.up[id];more=more&&room>t.holds}
-  if(n('barrel')&&r.jobs['barrel-'+k]){delete r.jobs['barrel-'+k];r.have.wood+=6}}
- r.shut=Array.isArray(r.shut)?r.shut.filter(g=>g==='barrels'||GROUPS[g]):[];
+ delete r.shut;
+ if(!(o.v>=8)){ // one storage for everything: turn the old barrels and chests into the same amount of room, and refund any being made
+  const up=o.up||{},n=id=>+up[id]>0?+up[id]:0,back=(id,c)=>{if(o.jobs?.[id])for(const k in c)r.have[k]+=c[k]};let more=0;
+  for(const k in RES){more+=OLD_BARREL*n('barrel-'+k)+TIERS.reduce((a,t,i)=>a+n(tierId(t.id,k))*(t.holds-(i?TIERS[i-1].holds:OLD_BARREL)),0);back('barrel-'+k,{wood:6});for(const t of TIERS)back(tierId(t.id,k),t.c)}
+  for(const g of OLD_CHESTS){if(n('chest-'+g))more+=CHESTS.reduce((a,t)=>n(t.id+'-'+g)?t.holds:a,CHEST);back('chest-'+g,{wood:16,ingot:4});for(const t of CHESTS)back(t.id+'-'+g,t.c)}
+  delete r.jobs.barrel;delete r.jobs.chest;r.up.chest=Math.floor(more/CHEST);r.up.barrel=Math.ceil(more%CHEST/BARREL)}
  if(!(o.v>=4)){ // chests used to be bought by number and hold everything: refund them, with wood to get started
   const paid=(id,c,k)=>{let t=0;for(let i=(+o.up?.[id]||0)+(o.jobs?.[id]?1:0);i-->0&&i<20;)t+=Math.ceil(c*k**i);return t};
   r.have.ingot+=paid('crate',12,1.4);r.have.wood+=paid('chest',8,1.5);
@@ -279,13 +268,8 @@ const busy=u=>S.jobs[u.id]?.n||0, secs=u=>u.make?CRAFT_S:TOOL_S;
 const most=u=>Math.min(left(u),Math.max(0,Math.min(...Object.entries(cost(u)).map(([k,c])=>Math.floor(S.have[k]/c)))));
 const owned=u=>u.pick?S.pick>=u.pick:u.axe?S.axe>=u.axe:u.max?lv(u.id)>=u.max&&(!MACH[u.id]||spare(u.id)):false;
 // Things handed back to you may go over the limit, so nothing is lost
-const chest=g=>lv('chest-'+g)?CHESTS.reduce((a,t)=>lv(t.id+'-'+g)?t.holds:a,CHEST):0; // room in total, or 0 without a chest
-// A gold barrel also counts as iron, so the tiers add up
-const barrel=k=>TIERS.reduce((a,t,i)=>a+lv(tierId(t.id,k))*(t.holds-(i?TIERS[i-1].holds:BARREL)),BARREL*lv('barrel-'+k));
-const inChest=g=>GROUPS[g].k.reduce((a,k)=>a+(barrel(k)?0:S.have[k]),0);
-const packed=()=>Object.keys(GROUPS).reduce((a,g)=>a+(chest(g)?0:inChest(g)),0);
-const space=k=>{const b=barrel(k),g=GROUP_OF[k],c=chest(g);return Math.max(0,b?b-S.have[k]:c?c-inChest(g):PACK-packed())};
-const noRoom=k=>barrel(k)?`No room for more ${RES[k].toLowerCase()}. The barrel is full.`:chest(GROUP_OF[k])?`The chest for ${GROUPS[GROUP_OF[k]].n} is full.`:'Your backpack is full. Craft a barrel or throw something away.';
+const capacity=()=>PACK+BARREL*lv('barrel')+CHEST*lv('chest'), stored=()=>LIST.reduce((a,k)=>a+S.have[k],0);
+const space=()=>Math.max(0,capacity()-stored()), FULL='Your storage is full. Craft a barrel or chest, or throw something away.', noRoom=()=>FULL;
 let thrown=null, seen=null;
 function toss(k,n){n=Math.min(n,Math.floor(S.have[k]||0));if(n<1)return;S.have[k]-=n;thrown={k,n};say(`Threw away ${fmt(n)} ${RES[k].toLowerCase()}.`);save();draw()}
 function untoss(){if(!thrown)return;S.have[thrown.k]+=thrown.n;say(`Got back ${fmt(thrown.n)} ${RES[thrown.k].toLowerCase()}.`);thrown=null;save();draw()}
@@ -319,7 +303,7 @@ function eat(k){if(S.have[k]<1||S.energy>=MAX_ENERGY)return;S.have[k]--;S.energy
 const bite=()=>{const[a,b]=fishTimes(Math.max(1,toolTier('pole')));return S.fishW=a+Math.random()*(b-a)};
 let busyUntil=0; // doing something by hand pauses the auto task for a moment
 const resting=()=>Date.now()<busyUntil;
-const autoStuck=()=>{const a=S.auto;return !a?'':a==='fish'?stuck(a):tired()?'Too tired. Eat something first.':a==='woods'&&!space('wood')?noRoom('wood'):stuck(a)};
+const autoStuck=()=>{const a=S.auto;return !a?'':a==='fish'?stuck(a):tired()?'Too tired. Eat something first.':!space()?FULL:stuck(a)};
 function setAuto(a){if(a&&!AUTO[a].can()){say(a==='fish'?stuck(a):a==='woods'?'Chop some wood by hand first.':'You need a pickaxe for that.');return}
  S.auto=a;S.autoT=0;say(a?`Auto ${AUTO[a].ing} is on.`:'The auto task is off.');save();draw()}
 function reel(n,closed){if(S.fishT<0)S.fishT=bite();S.fishT-=n;while(S.fishT<=0){S.fishT+=bite();if(closed&&S.have.fish>=STACK)break;if(gain('fish'))say('Your first fish.')}}
@@ -350,7 +334,7 @@ function pullGen(){const G=S.gen,o=G.pull;if(!o||!G.on)return;const n=Math.floor
 function orderGen(v){const n=Math.floor(+v),k=S.gen.fu;if(!(n>=1&&n<=1e9)){say('Enter how many items to pull.');return}
  S.gen.pull={k,n};S.gen.on=true;say(`The heat generator will pull ${fmt(n)} ${RES[k].toLowerCase()}.`);pullGen();save();draw()}
 function stoke(n){n=Math.min(n,fuelRoom());if(n<1){say(S.gen.fuel>=tank()?'The generator is full of fuel.':`You need ${S.gen.fu} for that.`);return}S.have[S.gen.fu]-=n;S.gen.fuel+=n;save();draw()}
-const digging=()=>lv('autoquarry')&&S.dig.on&&(S.dig.left>0||S.have.wood>=PROP_LOGS);
+const digging=()=>lv('autoquarry')&&S.dig.on&&space()>0&&(S.dig.left>0||S.have.wood>=PROP_LOGS);
 const cutting=()=>lv('treecutter')&&S.cut.on&&space('wood')>0;
 // m is one machine from S.m. Its queue counts jobs, and a job uses need items
 const kind=m=>MACH[m.k], pid=m=>'m'+m.id, needs=m=>kind(m).need||1;
@@ -395,13 +379,13 @@ const dry=id=>(share[id]??1)<.02;
 const shortOn=(id,p)=>(share[id]??1)<.97?`${dry(id)?'Paused, no':'Short on'} power, getting ${num(share[id]*p)} of ${p} per second.`:'';
 function cut(dt){const C=S.cut;if(!cutting())return;C.t+=draws(dt,CUT_POWER,'cut')/CUT_S+1e-9;const n=Math.floor(C.t);if(n){C.t-=n;C.n+=n;gain('wood',n)}}
 function dig(dt){const D=S.dig;if(!digging())return;const w=draws(dt,DIG_POWER,'dig');
- D.t+=w/DIG_S+1e-9;while(D.t>=1){if(D.left<1){if(S.have.wood<PROP_LOGS){D.t=0;return}S.have.wood-=PROP_LOGS;D.left=PROP_EVERY}D.t--;D.left--;D.n++;drop(roll())}}
+ D.t+=w/DIG_S+1e-9;while(D.t>=1){if(!space()){D.t=0;return}if(D.left<1){if(S.have.wood<PROP_LOGS){D.t=0;return}S.have.wood-=PROP_LOGS;D.left=PROP_EVERY}D.t--;D.left--;D.n++;drop(roll())}}
 function tick(dt,closed){
  S.clock+=dt;S.power=Math.min(store(),S.power+renew()*dt); // wind and sun first, fuel only fills the rest
  if(making()){const G=S.gen,p=Math.min(making()*dt,store()-S.power,G.fuel*GEN_FUEL+G.e);S.power+=p;G.e-=p;if(G.e<0){const u=Math.ceil(-G.e/GEN_FUEL-1e-9);G.fuel=Math.max(0,G.fuel-u);G.e=Math.max(0,G.e+u*GEN_FUEL)}}
  autoRun(dt,closed);
  if(S.cropT>0&&(S.cropT=Math.max(0,S.cropT-dt))===0)say('Your crops are ready to harvest.');
- for(const u of ITEMS){const j=S.jobs[u.id];if(!j)continue;const fit=u.make?Math.floor(space(u.id)/u.make):1/0;j.t+=dt/secs(u);const n=Math.min(j.n,fit,Math.floor(j.t));if(n){j.n-=n;j.t-=n}if(j.t>=1)j.t=.9999;if(!n)continue;if(!j.n)delete S.jobs[u.id];finish(u,n)}
+ for(const u of ITEMS){const j=S.jobs[u.id];if(!j)continue;const fit=u.make&&!u.store?Math.floor(space(u.id)/u.make):1/0;j.t+=dt/secs(u);const n=Math.min(j.n,fit,Math.floor(j.t));if(n){j.n-=n;j.t-=n}if(j.t>=1)j.t=.9999;if(!n)continue;if(!j.n)delete S.jobs[u.id];finish(u,n)}
  S.m.forEach(feed);S.m.forEach(pull);pullGen();
  {const need=using()*dt;ration=need>S.power?S.power/need:1}
  for(const m of S.m){const q=m.q,M=kind(m);if(!q.length||!m.on||blocked(m))continue;let w=dt;if(M.power)w=draws(Math.min(dt,(inside(m)-m.t)*M.s),M.power,pid(m));
@@ -437,7 +421,8 @@ function buy(u,n=1){if(owned(u)||!u.make&&busy(u))return;
  for(const[k,c]of Object.entries(cost(u)))S.have[k]-=c*n;
  const j=S.jobs[u.id]||={n:0,t:0};j.n+=n;save();draw()}
 function finish(u,n){
- if(u.make){gain(u.id,u.make*n);if(!busy(u))say(RES[u.id]+' finished.')}
+ if(u.store){S.up[u.id]=lv(u.id)+n;if(!busy(u))say(`Your storage holds ${fmt(capacity())} now.`)}
+ else if(u.make){gain(u.id,u.make*n);if(!busy(u))say(RES[u.id]+' finished.')}
  else if(u.pick||u.axe){if(u.pick)follow(()=>S.pick=Math.max(S.pick,u.pick));else S.axe=Math.max(S.axe,u.axe);say(u.id==='pick1'?'Wood pickaxe made. You can go underground now.':u.n+' made.')}
  else{for(const x of ITEMS)if(x.only===u.id)stop(x);S.up[u.id]=Math.min(u.max||1/0,lv(u.id)+1);if(MACH[u.id]){addMach(u.id);S.up[u.id]=S.m.filter(m=>m.k===u.id).length}say(u.n+(u.tool?' made.':' built.'))}
  save()}
@@ -450,13 +435,11 @@ function problems(){const p={},names=[],low=k=>RES[k].toLowerCase(),is=(id,p)=>(
  if(cutting()&&is('cut'))names.push('tree cutter');if(digging()&&is('dig'))names.push('quarry');
  if(names.length)p.power=`Not enough power. You need ${num(using())} per second and make ${num(making()+renew())}. ${S.power<1&&making()+renew()<=0?'Stopped':'Running slower'}: ${names.join(', ')}.`;
  if(lv('heatgen')&&S.gen.on&&S.gen.fuel<1&&S.gen.e<=0&&using()&&S.power<store()/2)p.fuel='Your heat generators are out of fuel.';
- if(lv('autoquarry')&&S.dig.on&&!digging())p.logs=`The quarry needs ${PROP_LOGS} wood for supports.`;
+ if(lv('autoquarry')&&S.dig.on&&space()&&!digging())p.logs=`The quarry needs ${PROP_LOGS} wood for supports.`;
  if(S.pick&&noProps())p.props=`You need ${PROP_LOGS} wood for supports to keep mining.`;
  if(S.pick&&S.energy<20)p.energy=canFeed()?'Your energy is low. Eat something, or get food on the surface.':'Your energy is low. Craft a sword, fishing pole or hoe to get food.';
- {const why=autoStuck();if(why){p.auto=`Auto ${AUTO[S.auto].ing} has stopped. ${why}`;if(S.auto!=='fish'&&tired())delete p.energy;if(S.auto==='quarry')delete p.props}}
- if(packed()>=PACK)p.pack='Your backpack is full. Craft a barrel or chest, or throw something away.';
- const full=[...LIST.filter(k=>barrel(k)&&!space(k)).map(k=>low(k)+' barrel'),...Object.keys(GROUPS).filter(g=>chest(g)&&inChest(g)>=chest(g)).map(g=>GROUPS[g].n+' chest')];
- if(full.length)p.full=`Full: ${full.join(', ')}.`;
+ {const why=autoStuck();if(why){p.auto=`Auto ${AUTO[S.auto].ing} has stopped. ${why}`;if(why===FULL)p.auto=`Auto ${AUTO[S.auto].ing} has stopped until there is room.`;if(S.auto!=='fish'&&tired())delete p.energy;if(S.auto==='quarry')delete p.props}}
+ if(!space())p.pack=FULL;
  return p}
 let alerts={}; // kind -> text, first and last time seen, so brief dips don't flash on and off
 function drawProblems(fresh){const now=Date.now(),p=problems();if(fresh)alerts={};
@@ -475,15 +458,12 @@ const goal=()=>!S.tot.wood?'Punch the tree: tap the button, or press and hold.':
 const TABS=['Craft','Processing','Factories','Machines','Upgrades','Settings'];
 const LIST=Object.keys(RES);
 $('eat').innerHTML=Object.keys(FOOD).map(k=>`<button data-f="${k}"><span style="color:${COL[k]}"></span><br>Eat: +${FOOD[k]}</button>`).join('');
-$('chests').innerHTML=Object.entries(GROUPS).map(([g,G])=>`<details id="g-${g}" data-g="${g}" hidden><summary>${G.n[0].toUpperCase()+G.n.slice(1)} chest <span></span></summary><ul class="res"></ul></details>`).join('');
 $('res').innerHTML=LIST.map(k=>`<li id="r-${k}" hidden><span style="color:${COL[k]}">${RES[k]}</span><b></b></li>`).join('');
 $('aub').innerHTML=[['','Off'],...Object.entries(AUTO).map(([k,A])=>[k,A.n])].map(([k,n])=>`<button data-au="${k}">${n}</button>`).join('');
 $('lvs').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}">${l.from}–${l.to} m</button>`).join('');
 $('tabs').innerHTML=TABS.map(g=>`<button role="tab" id="t-${g}" data-t="${g}" aria-controls="${g}"></button>`).join('');
-const card=u=>`<div id="u-${u.id}" hidden>${u.make?`<div class="buy mk">`:`<button class="buy" data-u="${u.id}" data-n="1">`}<b id="n-${u.id}"></b><span>${u.d}</span>${Object.keys(u.c).map(k=>`<em data-k="${k}"></em>`).join('')}${u.make?`<span class="can"></span><div class="many"><button data-u="${u.id}" data-n="1" aria-describedby="n-${u.id}">Craft 1</button><button data-u="${u.id}" data-n="16" aria-describedby="n-${u.id}">Craft 16</button><button data-u="${u.id}" data-n="64" aria-describedby="n-${u.id}">Full stack</button><button data-u="${u.id}" data-n="stop" aria-describedby="n-${u.id}">Stop</button></div></div>`:'</button>'}</div>`;
-$('lists').innerHTML=['Craft','Machines','Upgrades'].map(g=>`<div id="${g}" role="tabpanel" aria-labelledby="t-${g}" hidden><p class="none">Nothing to craft yet. Get some wood first.</p><div class="grid">${ITEMS.filter(u=>u.g===g&&!u.barrel&&!u.tier).map(card).join('')}</div></div>`).join('');
-$('Craft').insertAdjacentHTML('beforeend',`<section id="barrels" hidden><h2>Barrels</h2><label for="bk">Item to store</label><select id="bk"></select><div class="grid">${ITEMS.filter(u=>u.barrel).map(card).join('')}</div></section>`);
-$('Upgrades').insertAdjacentHTML('beforeend',`<section id="tiers" hidden><h2>Barrel upgrades</h2><label for="tk">Barrel to upgrade</label><select id="tk"></select><p class="note" id="tn2"></p><div class="grid">${ITEMS.filter(u=>u.tier).map(card).join('')}</div></section>`);
+const card=u=>`<div id="u-${u.id}" hidden>${u.make?`<div class="buy mk">`:`<button class="buy" data-u="${u.id}" data-n="1">`}<b id="n-${u.id}"></b><span>${u.d}</span>${Object.keys(u.c).map(k=>`<em data-k="${k}"></em>`).join('')}${u.make?`<span class="can"></span><div class="many"><button data-u="${u.id}" data-n="1" aria-describedby="n-${u.id}">Craft 1</button><button data-u="${u.id}" data-n="16" aria-describedby="n-${u.id}">Craft 16</button><button data-u="${u.id}" data-n="64" aria-describedby="n-${u.id}">${u.store?'Craft 64':'Full stack'}</button><button data-u="${u.id}" data-n="stop" aria-describedby="n-${u.id}">Stop</button></div></div>`:'</button>'}</div>`;
+$('lists').innerHTML=['Craft','Machines','Upgrades'].map(g=>`<div id="${g}" role="tabpanel" aria-labelledby="t-${g}" hidden><p class="none">Nothing to craft yet. Get some wood first.</p><div class="grid">${ITEMS.filter(u=>u.g===g).map(card).join('')}</div></div>`).join('');
 $('Machines').insertAdjacentHTML('afterbegin',`<section class="mach" id="gen" aria-labelledby="gh" hidden><h2 id="gh">Power</h2><p id="pw"></p><div class="bar"><i class="fb" id="pb"></i></div><p id="rn"></p>
 <h2>Heat generator</h2><p id="gt"></p><div class="fuel"><span>Fuel</span><div class="many pick" role="group" aria-label="Fuel">${['coal','charcoal'].map(k=>`<button data-gf="${k}">${RES[k]}</button>`).join('')}</div></div>
 <div class="many"><button data-go="1">Load 1</button><button data-go="16">Load 16</button><button data-go="64"></button></div><div class="pipe" id="gpipe" hidden><label for="pn-gen"></label><div class="pull"><input type="number" inputmode="numeric" min="1" id="pn-gen"><button data-gp="fill">All</button><button data-gp="pull">Pull</button></div><p class="note" id="gorder" hidden></p><button data-gp="cancel" hidden>Cancel this order</button></div><div class="many"><button data-go="stop"></button></div></section><section class="mach" id="tc" aria-labelledby="tch" hidden><h2 id="tch">Tree cutter</h2><p id="tct"></p><div class="bar"><i class="fb" id="tcb"></i></div><div class="many"><button id="tcs"></button></div></section><section class="mach" id="aq" aria-labelledby="aqh" hidden><h2 id="aqh">Quarry</h2><p id="aqt"></p><div class="bar"><i class="fb" id="aqb"></i></div><div class="many"><button id="aqs"></button></div></section>`);
@@ -551,7 +531,7 @@ function drawMach(m){const e=$('m-'+m.id),M=kind(m),$$=q=>e.querySelector(q),x=n
 function drawCut(){const C=S.cut,on=lv('treecutter');$('tc').hidden=!on;if(!on)return;
  set($('tct'),`${!C.on?'Stopped.':!space('wood')?'Paused, no room for more wood.':shortOn('cut',CUT_POWER)||'Cutting.'} ${fmt(C.n)} wood cut.`);$('tcb').style.width=C.t*100+'%';set($('tcs'),C.on?'Stop':'Start')}
 function drawDig(){const D=S.dig,on=lv('autoquarry');$('aq').hidden=!on;if(!on)return;
- set($('aqt'),`${!D.on?'Stopped.':!digging()?`Waiting for ${PROP_LOGS} wood for supports.`:`${dry('dig')?'':`Digging at ${LEVELS[S.lvl].from} to ${LEVELS[S.lvl].to} m. `}${shortOn('dig',DIG_POWER)}`} ${fmt(D.n)} block${D.n===1?'':'s'} dug, supports needed ${D.left<1?'now':`in ${D.left} block${D.left>1?'s':''}`}.`);
+ set($('aqt'),`${!D.on?'Stopped.':!space()?'Paused, storage is full.':!digging()?`Waiting for ${PROP_LOGS} wood for supports.`:`${dry('dig')?'':`Digging at ${LEVELS[S.lvl].from} to ${LEVELS[S.lvl].to} m. `}${shortOn('dig',DIG_POWER)}`} ${fmt(D.n)} block${D.n===1?'':'s'} dug, supports needed ${D.left<1?'now':`in ${D.left} block${D.left>1?'s':''}`}.`);
  $('aqb').style.width=D.t*100+'%';set($('aqs'),D.on?'Stop':'Start')}
 function drawGen(){const e=$('gen'),N=lv('heatgen'),G=S.gen;e.hidden=!N;if(!N)return;const m=making(),r=fuelRoom(),q=x=>e.querySelector(x),left=(G.fuel*GEN_FUEL+G.e)/(GEN_RATE*N);
  set($('pw'),`${fmt(S.power)} / ${fmt(store())} stored, ${S.power>=store()-.5?'full':m+renew()?`making ${num(m+renew())} per second`:'not charging'}${using()?`, using ${using()}`:''}`);$('pb').style.width=S.power/store()*100+'%';
@@ -561,10 +541,7 @@ function drawGen(){const e=$('gen'),N=lv('heatgen'),G=S.gen;e.hidden=!N;if(!N)re
  e.querySelectorAll('[data-gf]').forEach(b=>att(b,'aria-pressed',b.dataset.gf===G.fu));for(const c of[1,16,64])att(q(`[data-go="${c}"]`),'aria-disabled',r<1);set(q('[data-go="64"]'),'Full stack'+(r?` (${r})`:''));set(q('[data-go=stop]'),G.on?'Stop':'Start');
  const o=G.pull;$('gpipe').hidden=!lv('pipes');set(q('#gpipe label'),`Pull ${RES[G.fu].toLowerCase()} from storage (you have ${fmt(S.have[G.fu])})`);$('gorder').hidden=q('[data-gp=cancel]').hidden=!o;
  if(o)set($('gorder'),`Order: ${fmt(o.n)} more ${RES[o.k].toLowerCase()} to pull.${G.on&&S.have[o.k]<1?` Waiting for ${RES[o.k].toLowerCase()}.`:''}`)}
-function drawTiers(){const own=LIST.filter(k=>lv('barrel-'+k)),tk=$('tk'),key=own.join();$('tiers').hidden=!own.length;
- if(tk.dataset.k!==key){tk.dataset.k=key;tk.innerHTML=own.map(k=>`<option value="${k}">${RES[k]}</option>`).join('');if(!own.includes(tierFor))tierFor=own[0]||'';tk.value=tierFor}
- if(!tierFor)return;const t=[...TIERS].reverse().find(t=>lv(tierId(t.id,tierFor)));set($('tn2'),`Your ${t?t.n.toLowerCase():'wooden'} barrel holds ${barrel(tierFor)}.${t===TIERS.at(-1)?' It is fully upgraded.':''}`)}
-function draw(){drawTiers();
+function draw(){
  drawHit($('hw'),'woods');drawHit($('hq'),'quarry');drawHit($('hh'),'hunt');
  {const why=autoStuck(),any=Object.keys(AUTO).filter(k=>AUTO[k].can());$('au').hidden=!any.length;
   document.querySelectorAll('[data-au]').forEach(b=>{const k=b.dataset.au;b.hidden=!!k&&!any.includes(k);att(b,'aria-pressed',k===S.auto)});
@@ -583,22 +560,19 @@ function draw(){drawTiers();
  const o=odds();$('odds').hidden=S.depth<3;set($('odds'),'Chance per block: '+['stone',...FINDS].filter(k=>o[k]).map(k=>`${RES[BLOCKS[k].give].toLowerCase()} ${Math.round(o[k]*100)}%`).join(', '));
  
  const loaded=seen!==S;seen=S;if(loaded)share={};drawProblems(loaded);
- for(const g in GROUPS){const c=chest(g),e=$('g-'+g),n=inChest(g);if(loaded)e.open=!S.shut.includes(g);e.hidden=!c;if(c)set(e.querySelector('span'),`${fmt(n)} / ${fmt(c)}${n>=c?' full':''}`)}
- const gb=$('g-barrels');if(loaded)gb.open=!S.shut.includes('barrels');gb.hidden=!LIST.some(barrel);
- for(const k of LIST){const e=$('r-'+k),g=GROUP_OF[k],b=barrel(k),ul=b?gb.querySelector('ul'):chest(g)?$('g-'+g).querySelector('ul'):$('res');if(e.parentNode!==ul)ul.append(e);e.hidden=!S.tot[k]&&!b;set(e.children[1],fmt(S.have[k])+(b?` / ${fmt(b)}${S.have[k]>=b?' full':''}`:''))}
- const pk=packed();set($('pk'),`${fmt(pk)} / ${PACK}${pk>=PACK?' full':''}`);$('pk').className=pk>=PACK?'full':'';
- {const bk=$('bk'),seen=LIST.filter(k=>S.tot[k]&&!lv('barrel-'+k)),key=seen.join();$('barrels').hidden=!S.pick||!seen.length;if(bk.dataset.k!==key){bk.dataset.k=key;bk.innerHTML=seen.map(k=>`<option value="${k}">${RES[k]}</option>`).join('');if(!seen.includes(barrelFor))barrelFor=seen[0]||'stone';bk.value=barrelFor}}
+ for(const k of LIST){const e=$('r-'+k);e.hidden=!S.tot[k];set(e.children[1],fmt(S.have[k]))}
+ const pk=stored(),mx=capacity();set($('pk'),`${fmt(pk)} / ${fmt(mx)}${pk>=mx?' full':''}`);$('pk').className=pk>=mx?'full':'';
  const own=LIST.filter(k=>S.have[k]>=1),tw=$('tw'),key=own.join();if(tw.dataset.k!==key){const v=tw.value;tw.dataset.k=key;tw.innerHTML='<option value="">Choose an item</option>'+own.map(k=>`<option value="${k}">${RES[k]}</option>`).join('');if(own.includes(v))tw.value=v}
  $('toss').hidden=!own.length&&!thrown;$('un').hidden=!thrown;
  $('inv').hidden=!S.tot.wood;set($('gear'),[['Pickaxe',S.pick],['Axe',S.axe],['Sword',toolTier('sword')],['Fishing pole',toolTier('pole')],['Hoe',toolTier('hoe')]].filter(([,t],i)=>i<2||t).map(([n,t])=>`${n}: ${TIER[t].toLowerCase()}.`).join(' ')+(lv('hammer')?' Hammer.':''));
- const vis={Settings:1,Craft:1,Upgrades:LIST.some(k=>lv('barrel-'+k)),Processing:Object.keys(MACH).some(lv),Factories:lv('pipes')},n={},any={};
+ const vis={Settings:1,Craft:1,Processing:Object.keys(MACH).some(lv),Factories:lv('pipes')},n={},any={};
  for(const u of ITEMS){const e=$('u-'+u.id),done=owned(u),show=!!u.see(S)&&!((u.pick||u.axe||u.tool)&&done)&&!(u.only&&(lv(u.only)&&spare(u.only)||!left(u)&&!busy(u)));e.hidden=!show;if(!show)continue;
   vis[u.g]=any[u.g]=1;if(!done&&!u.make&&!busy(u)&&can(u))n[u.g]=(n[u.g]||0)+1;
-  const l=lv(u.id),c=cost(u);if(!busy(u))set(e.querySelector('b'),u.n+(u.many&&l?` (${l} built${done?', max':''})`:u.k&&l?` (level ${l}${done?', max':''})`:''));
+  const l=lv(u.id),c=cost(u);if(!busy(u))set(e.querySelector('b'),u.n+((u.many||u.store)&&l?` (${l} built${done?', max':''})`:u.k&&l?` (level ${l}${done?', max':''})`:''));
   e.querySelectorAll('em').forEach(x=>{const k=x.dataset.k;x.hidden=done;x.className=S.have[k]>=c[k]?'':'no';set(x,`${fmt(S.have[k])} / ${fmt(c[k])} ${RES[k].toLowerCase()}`)});
   const w=busy(u),sec=w?Math.ceil((w-S.jobs[u.id].t)*secs(u)):0;e.querySelector('.buy').style.setProperty('--p',w?S.jobs[u.id].t*100+'%':'0%');
   e.querySelectorAll('button').forEach(x=>{const d=x.dataset.n,m=u.make?most(u):can(u)&&!w?1:0;att(x,'aria-disabled',d==='stop'?!w:done||m<1);});if(u.make)set(e.querySelector('.can'),`${u.only?`You have ${fmt(Math.max(0,total(u)-left(u)-busy(u)))} of the ${total(u)} you need. `:''}Enough to make ${fmt(most(u)*u.make)}`)
-  if(w)set(e.querySelector('b'),u.n+(u.make?` (${w} to go, ${space(u.id)<u.make?'waiting for room':dur(sec)})`:` (${sec} s left)`))}
+  if(w)set(e.querySelector('b'),u.n+(u.make?` (${w} to go, ${!u.store&&space(u.id)<u.make?'waiting for room':dur(sec)})`:` (${sec} s left)`))}
  if(!vis[S.tab])S.tab='Craft';
  for(const g of TABS){const b=$('t-'+g);b.hidden=!vis[g];att(b,'aria-selected',S.tab===g);b.tabIndex=S.tab===g?0:-1;set(b,g+(n[g]?` (${n[g]})`:''));$(g).hidden=S.tab!==g;const p=$(g).querySelector('.none');if(p)p.hidden=!!any[g]}
  drawMachs(loaded);drawFacs(loaded);drawGen();drawCut();drawDig()}
@@ -613,10 +587,7 @@ document.querySelectorAll('.hit[data-a]').forEach(H=>{const a=H.dataset.a,off=()
  H.addEventListener('click',e=>{if(!e.detail)swing(a)})}); // screen readers send click only
 for(const x of['pointerup','pointercancel','blur'])addEventListener(x,()=>held='');
 $('eat').onclick=e=>{const b=e.target.closest('[data-f]');if(b)eat(b.dataset.f)};$('bc').onclick=farm;
-$('tk').onchange=e=>{tierFor=e.target.value;draw()};
-$('bk').onchange=e=>{barrelFor=e.target.value;draw()};
 $('toss').onclick=e=>{const n=e.target.dataset?.tw;if(n&&!$('tw').value)say('Choose an item to throw away first.');else if(n)toss($('tw').value,n==='all'?1/0:+n)};$('un').onclick=untoss;
-document.querySelectorAll('[data-g]').forEach(e=>e.ontoggle=()=>{const g=e.dataset.g;S.shut=S.shut.filter(x=>x!==g);if(!e.open)S.shut.push(g)});
 $('aub').onclick=e=>{const b=e.target.closest('[data-au]');if(b)setAuto(b.dataset.au)};
 document.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>setAuto(S.auto===b.dataset.ab?'':b.dataset.ab));
 $('lvs').onclick=e=>{const b=e.target.closest('[data-l]');if(b)setLevel(+b.dataset.l)};
@@ -656,7 +627,7 @@ $('wipe').onclick=e=>{const b=e.target;if(Date.now()-wiped<4000){S=fresh();wiped
 
 /* ---------- Run ---------- */
 function away(){const s=Math.min(OFFLINE_CAP,Math.max(0,(Date.now()-S.time)/1000)),was={...S.tot};S.time=Date.now();if(s<30)return;const pw=S.power;passed={};sim(s,true);for(const k in passed)was[k]+=passed[k];const why=autoStuck(),full=S.auto==='fish'&&S.have.fish>=STACK?` Fishing waited at a full stack of ${STACK}.`:why?` Auto ${AUTO[S.auto].ing} stopped. ${why}`:'';
- const got=Object.keys(RES).filter(k=>S.tot[k]>was[k]).map(k=>`${fmt(S.tot[k]-was[k])} ${RES[k].toLowerCase()}`);if(S.power-pw>=1)got.push(fmt(S.power-pw)+' power');const no=[...LIST.filter(k=>barrel(k)&&!space(k)).map(k=>`${RES[k].toLowerCase()} barrel`),...Object.keys(GROUPS).filter(g=>chest(g)&&inChest(g)>=chest(g)).map(g=>`${GROUPS[g].n} chest`)];if(packed()>=PACK)no.unshift('your backpack');if(no.length&&got.length)got[got.length-1]+='. Full: '+no.join(', ');if(got.length||full)say((got.length?'While you were away: '+got.join(', ')+'.':'')+full)}
+ const got=Object.keys(RES).filter(k=>S.tot[k]>was[k]).map(k=>`${fmt(S.tot[k]-was[k])} ${RES[k].toLowerCase()}`);if(S.power-pw>=1)got.push(fmt(S.power-pw)+' power');if(!space()&&got.length)got[got.length-1]+='. Your storage is full';if(got.length||full)say((got.length?'While you were away: '+got.join(', ')+'.':'')+full)}
 let booted=false;
 function start(d){if(booted)return;booted=true;let raw=d&&d.S,o=null;try{raw=raw||JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD_KEY));o=fix(raw)}catch{}
  if(o&&!raw.v){ // one-time reset of saves made before v2: keep only the wood tools
