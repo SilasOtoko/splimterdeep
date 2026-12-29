@@ -7,7 +7,7 @@
 :root{color-scheme:dark;--bg:#121212;--box:#1d1d1d;--line:#484848;--ink:#eee;--dim:#b4b4b4;--ok:#7ddc84}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Verdana,"DejaVu Sans",system-ui,sans-serif;font-size:15px;overflow-x:clip}
-h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 6px}p{margin:0}
+h1{font-size:20px;margin:0}h2,h3{font-size:15px;margin:0 0 6px}.part+.part{margin-top:24px}.part>h2{font-size:17px;margin-bottom:8px}p{margin:0}
 button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;background:var(--box);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 12px}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
@@ -513,8 +513,10 @@ $('aub').innerHTML=[['','Off'],...Object.entries(AUTO).map(([k,A])=>[k,A.n])].ma
 $('lvs').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}">${l.from}–${l.to} m</button>`).join('');
 $('tabs').innerHTML=TABS.map(g=>`<button role="tab" id="t-${g}" data-t="${g}" aria-controls="${g}"></button>`).join('');
 const card=u=>`<div id="u-${u.id}" hidden>${u.make?`<div class="buy mk">`:`<button class="buy" data-u="${u.id}" data-n="1">`}<b id="n-${u.id}"></b><span>${u.d}</span>${Object.keys(u.c).map(k=>`<em data-k="${k}"></em>`).join('')}${u.make?`<span class="can"></span><div class="many"><button data-u="${u.id}" data-n="1" aria-describedby="n-${u.id}">Craft 1</button><button data-u="${u.id}" data-n="16" aria-describedby="n-${u.id}">Craft 16</button><button data-u="${u.id}" data-n="64" aria-describedby="n-${u.id}">${u.store?'Craft 64':'Full stack'}</button><button data-u="${u.id}" data-n="stop" aria-describedby="n-${u.id}">Stop</button></div></div>`:'</button>'}</div>`;
-$('lists').innerHTML=['Craft','Machines','Upgrades'].map(g=>`<div id="${g}" role="tabpanel" aria-labelledby="t-${g}" hidden><p class="none">Nothing to craft yet. Get some wood first.</p><div class="grid">${ITEMS.filter(u=>u.g===g&&!u.barrel&&!u.tier).map(card).join('')}</div></div>`).join('');
-$('Craft').insertAdjacentHTML('beforeend',`<section id="barrels" hidden><h2>Barrels</h2><label for="bk">Item to store</label><select id="bk"></select><div class="grid">${ITEMS.filter(u=>u.barrel).map(card).join('')}</div></section>`);
+// The Craft tab has two parts: things you carry, and things you build
+const built=u=>!!(u.store||MACH[u.id]), grid=us=>`<div class="grid">${us.map(card).join('')}</div>`;
+$('lists').innerHTML=['Craft','Machines','Upgrades'].map(g=>`<div id="${g}" role="tabpanel" aria-labelledby="t-${g}" hidden><p class="none">Nothing to craft yet. Get some wood first.</p>${(us=>g==='Craft'?`<section class="part" aria-labelledby="ci"><h2 id="ci">Items</h2>${grid([u=>u.pick||u.axe,u=>u.tool,u=>!u.pick&&!u.axe&&!u.tool].flatMap((f,i)=>us.filter(u=>!built(u)&&f(u)&&(i!==1||!u.pick&&!u.axe))))}</section><section class="part" id="cs" aria-labelledby="ch"><h2 id="ch">Structures</h2>${grid(us.filter(built))}</section>`:grid(us))(ITEMS.filter(u=>u.g===g&&!u.barrel&&!u.tier))}</div>`).join('');
+$('cs').insertAdjacentHTML('beforeend',`<section id="barrels" hidden><h3>Barrels</h3><label for="bk">Item to store</label><select id="bk"></select><div class="grid">${ITEMS.filter(u=>u.barrel).map(card).join('')}</div></section>`);
 $('Upgrades').insertAdjacentHTML('beforeend',`<section id="tiers" hidden><h2>Barrel upgrades</h2><label for="tk">Barrel to upgrade</label><select id="tk"></select><p class="note" id="tn2"></p><div class="grid">${ITEMS.filter(u=>u.tier).map(card).join('')}</div></section>`);
 $('Machines').insertAdjacentHTML('afterbegin',`<section class="mach" id="gen" aria-labelledby="gh" hidden><h2 id="gh">Power</h2><p id="pw"></p><div class="bar"><i class="fb" id="pb"></i></div><p id="rn"></p>
 <h2>Heat generator</h2><p id="gt"></p><div class="fuel"><span>Fuel</span><div class="many pick" role="group" aria-label="Fuel">${['coal','charcoal'].map(k=>`<button data-gf="${k}">${RES[k]}</button>`).join('')}</div></div>
@@ -636,6 +638,7 @@ function draw(){drawTiers();drawToast();
   e.querySelectorAll('button').forEach(x=>{const d=x.dataset.n,m=u.make?most(u):can(u)&&!w?1:0;att(x,'aria-disabled',d==='stop'?!w:done||m<1);});if(u.make)set(e.querySelector('.can'),`${u.only?`You have ${fmt(Math.max(0,total(u)-left(u)-busy(u)))} of the ${total(u)} you need. `:''}Enough to make ${fmt(most(u)*u.make)}`)
   if(w)set(e.querySelector('b'),u.n+(u.make?` (${w} to go, ${!u.store&&space(u.id)<u.make?'waiting for room':dur(sec)})`:` (${sec} s left)`))}
  if(!vis[S.tab])S.tab='Craft';
+ document.querySelectorAll('.part').forEach(e=>e.hidden=!e.querySelector(':scope>.grid>div:not([hidden])')&&(e.id!=='cs'||$('barrels').hidden));
  for(const g of TABS){const b=$('t-'+g);b.hidden=!vis[g];att(b,'aria-selected',S.tab===g);b.tabIndex=S.tab===g?0:-1;set(b,g+(n[g]?` (${n[g]})`:''));$(g).hidden=S.tab!==g;const p=$(g).querySelector('.none');if(p)p.hidden=!!any[g]}
  drawMachs(loaded);drawFacs(loaded);drawGen();drawCut();drawDig()}
 
