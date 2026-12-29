@@ -7,7 +7,7 @@
 :root{color-scheme:dark;--bg:#121212;--box:#1d1d1d;--line:#484848;--ink:#eee;--dim:#b4b4b4;--ok:#7ddc84}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Verdana,"DejaVu Sans",system-ui,sans-serif;font-size:15px;overflow-x:clip}
-h1{font-size:20px;margin:0}h2,h3{font-size:15px;margin:0 0 6px}.part+.part{margin-top:24px}.part>h2{font-size:17px;margin-bottom:8px}p{margin:0}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 6px}#parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}p{margin:0}
 button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;background:var(--box);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 12px}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
@@ -27,7 +27,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:bas
 .bar{height:8px;background:#333;margin:6px 0 10px}.fb{display:block;height:100%;background:#f58f5c}
 .pick{flex-wrap:wrap}.pick button{padding:6px 9px;flex:1 0 auto!important}#gen,#tc,#aq{margin-bottom:8px}#rn+h2{margin-top:14px}.mach .bar+h2{margin-top:14px}.fuel{display:flex;align-items:center;gap:12px;margin-top:8px}.fuel .many{flex:1;margin:0}.pick button{border-color:var(--line)}.pick [aria-pressed=true]{background:var(--ink);color:#111}#eb{display:block;height:100%;background:#e8c64a}#en{margin-bottom:16px}#eat button{border-color:var(--line);line-height:1.3;font-size:14px;padding:5px;flex:1 1 0}#food{margin-top:16px}.task{display:flex;gap:8px}#hh+.task,.task+.task{margin-top:8px}.task .hit{flex:1}.ab{flex:0 0 72px}.ab[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}#au{margin-bottom:16px}#aut{margin-top:6px}.line{list-style:none;margin:10px 0 0;padding:0}.line li{border-top:1px solid #303030;padding:8px 0 0}.line p{font-size:14px;color:#d2d2d2}.line .bar{margin:6px 0 8px;height:5px}.line .many{margin:0 0 8px}.line .many button{border-color:var(--line)}.set{margin-top:8px}.set>summary{font-size:14px;line-height:44px;color:inherit}.pull select{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:4px;padding:6px 10px}.set>button{width:100%;margin-top:12px}.pipe{margin-top:10px;font-size:14px}.pull{display:flex;gap:6px;margin-top:4px}.pull input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;color:inherit;background:#000;border:1px solid var(--line);border-radius:4px;padding:6px 10px}.pipe>button{margin-top:6px;width:100%}#lvs{margin:0 0 10px}#pt,#lim{margin:0 0 8px}
 #tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px;margin:20px 0 12px}
-#tabs button{flex:1 0 auto;padding:6px;font-size:13px}#tabs [aria-selected=true],#areas [aria-selected=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+#tabs button{flex:1 0 auto;padding:6px;font-size:13px}#tabs [aria-selected=true],#parts [aria-selected=true],#areas [aria-selected=true]{background:var(--ink);color:#111;border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
 .buy{display:block;width:100%;height:100%;text-align:left;padding:10px 12px;border-color:var(--ok)}
 .buy b,.buy span{display:block}.buy span{font-size:14px;color:#d2d2d2;margin:2px 0 6px}.buy em{display:inline-block;font-style:normal;font-size:14px;margin-right:12px;color:var(--ok)}.buy em.no{color:#ff9d8a}
@@ -206,7 +206,7 @@ const $=i=>document.getElementById(i), KEY='splinterdeep-factories-v1', OLD_KEY=
 const zero=()=>Object.fromEntries(Object.keys(RES).map(k=>[k,0]));
 // The one task that runs by itself. by hand is a swing every SWING_MS, on auto every AUTO_S seconds
 const AUTO={woods:{n:'Chop',ing:'chopping',can:()=>S.tot.wood>0},quarry:{n:'Mine',ing:'mining',can:()=>S.pick>0},fish:{n:'Fish',ing:'fishing',can:()=>lv('pole')>0}};
-const fresh=()=>({v:10,nid:1,fac:[],fid:1,scale:2,lvl:0,forge:0,dig:{on:true,t:0,left:0,n:0},cut:{on:true,t:0,n:0},power:0,clock:0,gen:{fuel:0,e:0,on:true,fu:'coal',pull:null},energy:MAX_ENERGY,prop:PROP_EVERY,dug:0,auto:'',autoT:0,fishT:-1,fishW:12,cropT:-1,at:'woods',have:zero(),tot:zero(),up:{},pick:0,axe:0,depth:0,tab:'Craft',jobs:{},m:[],t:{woods:{k:'tree',hp:24},quarry:{k:'stone',hp:24},hunt:{k:'deer',hp:60}},time:Date.now()});
+const fresh=()=>({v:10,nid:1,fac:[],fid:1,scale:2,lvl:0,forge:0,dig:{on:true,t:0,left:0,n:0},cut:{on:true,t:0,n:0},power:0,clock:0,gen:{fuel:0,e:0,on:true,fu:'coal',pull:null},energy:MAX_ENERGY,prop:PROP_EVERY,dug:0,auto:'',autoT:0,fishT:-1,fishW:12,cropT:-1,at:'woods',have:zero(),tot:zero(),up:{},pick:0,axe:0,depth:0,tab:'Craft',part:'Items',jobs:{},m:[],t:{woods:{k:'tree',hp:24},quarry:{k:'stone',hp:24},hunt:{k:'deer',hp:60}},time:Date.now()});
 let S=fresh(), held='', last=0, wiped=0;
 const lv=i=>S.up[i]||0;
 // Planks and sticks are gone: turn them into wood, hand back what their barrels cost, and join the wood and fuel chests into one
@@ -514,13 +514,14 @@ $('lvs').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}">${l.from}–${l.to} 
 $('tabs').innerHTML=TABS.map(g=>`<button role="tab" id="t-${g}" data-t="${g}" aria-controls="${g}"></button>`).join('');
 const card=u=>`<div id="u-${u.id}" hidden>${u.make?`<div class="buy mk">`:`<button class="buy" data-u="${u.id}" data-n="1">`}<b id="n-${u.id}"></b><span>${u.d}</span>${Object.keys(u.c).map(k=>`<em data-k="${k}"></em>`).join('')}${u.make?`<span class="can"></span><div class="many"><button data-u="${u.id}" data-n="1" aria-describedby="n-${u.id}">Craft 1</button><button data-u="${u.id}" data-n="16" aria-describedby="n-${u.id}">Craft 16</button><button data-u="${u.id}" data-n="64" aria-describedby="n-${u.id}">${u.store?'Craft 64':'Full stack'}</button><button data-u="${u.id}" data-n="stop" aria-describedby="n-${u.id}">Stop</button></div></div>`:'</button>'}</div>`;
 // The Craft tab has two parts: things you carry, and things you build
-const built=u=>!!(u.store||MACH[u.id]), grid=us=>`<div class="grid">${us.map(card).join('')}</div>`;
-$('lists').innerHTML=['Craft','Machines','Upgrades'].map(g=>`<div id="${g}" role="tabpanel" aria-labelledby="t-${g}" hidden><p class="none">Nothing to craft yet. Get some wood first.</p>${(us=>g==='Craft'?`<section class="part" aria-labelledby="ci"><h2 id="ci">Items</h2>${grid([u=>u.pick||u.axe,u=>u.tool,u=>!u.pick&&!u.axe&&!u.tool].flatMap((f,i)=>us.filter(u=>!built(u)&&f(u)&&(i!==1||!u.pick&&!u.axe))))}</section><section class="part" id="cs" aria-labelledby="ch"><h2 id="ch">Structures</h2>${grid(us.filter(built))}</section>`:grid(us))(ITEMS.filter(u=>u.g===g&&!u.barrel&&!u.tier))}</div>`).join('');
-$('cs').insertAdjacentHTML('beforeend',`<section id="barrels" hidden><h3>Barrels</h3><label for="bk">Item to store</label><select id="bk"></select><div class="grid">${ITEMS.filter(u=>u.barrel).map(card).join('')}</div></section>`);
+const PARTS=['Items','Structures'], built=u=>!!(u.store||u.barrel||MACH[u.id]), grid=us=>`<div class="grid">${us.map(card).join('')}</div>`;
+$('lists').innerHTML=['Craft','Machines','Upgrades'].map(g=>`<div id="${g}" role="tabpanel" aria-labelledby="t-${g}" hidden><p class="none">Nothing to craft yet. Get some wood first.</p>${(us=>g==='Craft'?`<div id="parts" role="tablist" aria-label="What to craft">${PARTS.map(k=>`<button role="tab" id="t2-${k}" data-pt="${k}" aria-controls="p2-${k}"></button>`).join('')}</div><section class="part" role="tabpanel" id="p2-Items" aria-labelledby="t2-Items">${grid([u=>u.pick||u.axe,u=>u.tool,u=>!u.pick&&!u.axe&&!u.tool].flatMap((f,i)=>us.filter(u=>!built(u)&&f(u)&&(i!==1||!u.pick&&!u.axe))))}</section><section class="part" role="tabpanel" id="p2-Structures" aria-labelledby="t2-Structures">${grid(us.filter(built))}</section>`:grid(us))(ITEMS.filter(u=>u.g===g&&!u.barrel&&!u.tier))}</div>`).join('');
+$('p2-Structures').insertAdjacentHTML('beforeend',`<section id="barrels" hidden><h2>Barrels</h2><label for="bk">Item to store</label><select id="bk"></select><div class="grid">${ITEMS.filter(u=>u.barrel).map(card).join('')}</div></section>`);
 $('Upgrades').insertAdjacentHTML('beforeend',`<section id="tiers" hidden><h2>Barrel upgrades</h2><label for="tk">Barrel to upgrade</label><select id="tk"></select><p class="note" id="tn2"></p><div class="grid">${ITEMS.filter(u=>u.tier).map(card).join('')}</div></section>`);
 $('Machines').insertAdjacentHTML('afterbegin',`<section class="mach" id="gen" aria-labelledby="gh" hidden><h2 id="gh">Power</h2><p id="pw"></p><div class="bar"><i class="fb" id="pb"></i></div><p id="rn"></p>
 <h2>Heat generator</h2><p id="gt"></p><div class="fuel"><span>Fuel</span><div class="many pick" role="group" aria-label="Fuel">${['coal','charcoal'].map(k=>`<button data-gf="${k}">${RES[k]}</button>`).join('')}</div></div>
 <div class="many"><button data-go="1">Load 1</button><button data-go="16">Load 16</button><button data-go="64"></button></div><div class="pipe" id="gpipe" hidden><label for="pn-gen"></label><div class="pull"><input type="number" inputmode="numeric" min="1" id="pn-gen"><button data-gp="fill">All</button><button data-gp="pull">Pull</button></div><p class="note" id="gorder" hidden></p><button data-gp="cancel" hidden>Cancel this order</button></div><div class="many"><button data-go="stop"></button></div></section><section class="mach" id="tc" aria-labelledby="tch" hidden><h2 id="tch">Tree cutter</h2><p id="tct"></p><div class="bar"><i class="fb" id="tcb"></i></div><div class="many"><button id="tcs"></button></div></section><section class="mach" id="aq" aria-labelledby="aqh" hidden><h2 id="aqh">Quarry</h2><p id="aqt"></p><div class="bar"><i class="fb" id="aqb"></i></div><div class="many"><button id="aqs"></button></div></section>`);
+let part='Items'; // the Craft list on screen
 const set=(e,t)=>{if(e.textContent!==t)e.textContent=t}, att=(e,k,v)=>{if(e.getAttribute(k)!==String(v))e.setAttribute(k,v)};
 const dur=s=>s<60?s+' s':Math.floor(s/60)+' min '+s%60+' s';
 const num=n=>+n.toFixed(1);
@@ -631,14 +632,15 @@ function draw(){drawTiers();drawToast();
  $('inv').hidden=!S.tot.wood;set($('gear'),[['Pickaxe',S.pick],['Axe',S.axe],['Sword',toolTier('sword')],['Fishing pole',toolTier('pole')],['Hoe',toolTier('hoe')]].filter(([,t],i)=>i<2||t).map(([n,t])=>`${n}: ${TIER[t].toLowerCase()}.`).join(' ')+(lv('hammer')?' Hammer.':''));
  const vis={Settings:1,Craft:1,Upgrades:LIST.some(k=>lv('barrel-'+k)),Processing:Object.keys(MACH).some(lv),Factories:lv('pipes')},n={},any={};
  for(const u of ITEMS){const e=$('u-'+u.id),done=owned(u),show=!!u.see(S)&&!((u.pick||u.axe||u.tool)&&done)&&!(u.only&&(lv(u.only)&&spare(u.only)||!left(u)&&!busy(u)));e.hidden=!show;if(!show)continue;
-  vis[u.g]=any[u.g]=1;if(!done&&!u.make&&!busy(u)&&can(u))n[u.g]=(n[u.g]||0)+1;
+  vis[u.g]=any[u.g]=1;if(!done&&!u.make&&!busy(u)&&can(u)){n[u.g]=(n[u.g]||0)+1;if(u.g==='Craft'){const k=PARTS[+built(u)];n[k]=(n[k]||0)+1}}
   const l=lv(u.id),c=cost(u);if(!busy(u))set(e.querySelector('b'),u.n+((u.many||u.store)&&l?` (${l} built${done?', max':''})`:u.k&&l?` (level ${l}${done?', max':''})`:''));
   e.querySelectorAll('em').forEach(x=>{const k=x.dataset.k;x.hidden=done;x.className=S.have[k]>=c[k]?'':'no';set(x,`${fmt(S.have[k])} / ${fmt(c[k])} ${RES[k].toLowerCase()}`)});
   const w=busy(u),sec=w?Math.ceil((w-S.jobs[u.id].t)*secs(u)):0;e.querySelector('.buy').style.setProperty('--p',w?S.jobs[u.id].t*100+'%':'0%');
   e.querySelectorAll('button').forEach(x=>{const d=x.dataset.n,m=u.make?most(u):can(u)&&!w?1:0;att(x,'aria-disabled',d==='stop'?!w:done||m<1);});if(u.make)set(e.querySelector('.can'),`${u.only?`You have ${fmt(Math.max(0,total(u)-left(u)-busy(u)))} of the ${total(u)} you need. `:''}Enough to make ${fmt(most(u)*u.make)}`)
   if(w)set(e.querySelector('b'),u.n+(u.make?` (${w} to go, ${!u.store&&space(u.id)<u.make?'waiting for room':dur(sec)})`:` (${sec} s left)`))}
  if(!vis[S.tab])S.tab='Craft';
- document.querySelectorAll('.part').forEach(e=>e.hidden=!e.querySelector(':scope>.grid>div:not([hidden])')&&(e.id!=='cs'||$('barrels').hidden));
+ {const got=PARTS.filter(k=>$('p2-'+k).querySelector(':scope>.grid>div:not([hidden])')||k==='Structures'&&!$('barrels').hidden),on=part=got.includes(S.part)?S.part:got[0];$('parts').hidden=got.length<2;
+  for(const k of PARTS){const b=$('t2-'+k);b.hidden=!got.includes(k);att(b,'aria-selected',k===on);b.tabIndex=k===on?0:-1;set(b,k+(n[k]?` (${n[k]})`:''));$('p2-'+k).hidden=k!==on}}
  for(const g of TABS){const b=$('t-'+g);b.hidden=!vis[g];att(b,'aria-selected',S.tab===g);b.tabIndex=S.tab===g?0:-1;set(b,g+(n[g]?` (${n[g]})`:''));$(g).hidden=S.tab!==g;const p=$(g).querySelector('.none');if(p)p.hidden=!!any[g]}
  drawMachs(loaded);drawFacs(loaded);drawGen();drawCut();drawDig()}
 
@@ -662,6 +664,8 @@ const area=a=>{if(a==='quarry'&&!S.pick){say('You need a wood pickaxe to go unde
 $('areas').onclick=e=>{const b=e.target.closest('[data-a]');if(b)area(b.dataset.a)};
 $('areas').onkeydown=e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();area(S.at==='woods'?'quarry':'woods');$('a-'+S.at).focus()};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.tab=b.dataset.t;draw()}};
+$('parts').onclick=e=>{const b=e.target.closest('[data-pt]');if(b){S.part=b.dataset.pt;draw()}};
+$('parts').onkeydown=e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();S.part=PARTS.find(k=>k!==part);draw();$('t2-'+S.part).focus()};
 $('tabs').onkeydown=e=>{const v=TABS.filter(g=>!$('t-'+g).hidden),i=v.indexOf(S.tab),d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();S.tab=v[(i+d+v.length)%v.length];draw();$('t-'+S.tab).focus()};
 $('tk').onchange=e=>{tierFor=e.target.value;draw()};
 $('bk').onchange=e=>{barrelFor=e.target.value;draw()};
