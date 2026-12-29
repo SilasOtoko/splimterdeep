@@ -11,6 +11,7 @@ h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 6px}p{margin:0}
 button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;background:var(--box);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 12px}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
+#toast{position:fixed;z-index:5;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translate(-50%,8px);display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;width:max-content;max-width:calc(100% - 24px);padding:8px 14px;font-size:14px;background:#000;border:1px solid #777;border-radius:4px;pointer-events:none;opacity:0;transition:opacity .15s,transform .15s}#toast.on{opacity:1;transform:translate(-50%,0)}@media(prefers-reduced-motion:reduce){#toast{transition:none;transform:translate(-50%,0)}}
 #app{max-width:1000px;margin:auto;padding:14px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px}
 #trouble{width:100%;margin:8px 0 2px;border:1px solid #ff9d8a;border-radius:4px;background:#2a1a17}#alerts{margin:0;padding:8px 12px 8px 28px;font-size:14px;color:#ffc4b5}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#goal{width:100%;margin-top:4px}#msg{width:100%;color:var(--dim);font-size:14px;min-height:20px}
@@ -57,6 +58,7 @@ textarea{display:block;width:100%;height:84px;background:#000;border:1px solid v
 <label for="code">Save code</label><textarea id="code" spellcheck="false"></textarea>
 <div class="wrap"><button id="exp">Copy my save</button><button id="imp">Load this code</button><button id="wipe">Start over</button></div></div>
 </section></main>
+<div id="toast" aria-hidden="true"></div><p id="gains" class="sr" role="status"></p>
 <script>
 {
 /* ---------- Balance: tune everything here ---------- */
@@ -296,7 +298,10 @@ const FULL='Your storage is full. Craft a chest or barrel, or throw something aw
 let thrown=null, seen=null;
 function toss(k,n){n=Math.min(n,Math.floor(S.have[k]||0));if(n<1)return;S.have[k]-=n;thrown={k,n};say(`Threw away ${fmt(n)} ${RES[k].toLowerCase()}.`);save();draw()}
 function untoss(){if(!thrown)return;S.have[thrown.k]+=thrown.n;say(`Got back ${fmt(thrown.n)} ${RES[thrown.k].toLowerCase()}.`);thrown=null;save();draw()}
-const gain=(k,n=1)=>{n=Math.min(n,space(k));const first=!S.tot[k]&&n>0;S.have[k]+=n;S.tot[k]+=n;return first};
+const gain=(k,n=1)=>{n=Math.min(n,space(k));const first=!S.tot[k]&&n>0;S.have[k]+=n;S.tot[k]+=n;if(got&&n>0)got[k]=(got[k]||0)+n;return first};
+// Notes what a task brings in, so it can be shown in the toast. Machines and time away are left out
+let got=null;
+function gather(task,byHand){got={};task();const g=got;got=null;for(const k in g)toast(k,g[k],byHand)}
 const FINDS=['sand','clay','gravel','coal','copper','tin','ore','lead','redstone','gold','obsidian','diamond'];
 const canReach=i=>S.pick>i&&S.depth>=LEVELS[i].from;
 const deepest=()=>{let d=0;LEVELS.forEach((l,i)=>{if(canReach(i))d=i});return d};
@@ -332,14 +337,15 @@ const autoStuck=()=>{const a=S.auto;return !a?'':a==='fish'?stuck(a):tired()?'To
 function setAuto(a){if(a&&!AUTO[a].can()){say(a==='fish'?stuck(a):a==='woods'?'Chop some wood by hand first.':'You need a pickaxe for that.');return}
  S.auto=a;S.autoT=0;say(a?`Auto ${AUTO[a].ing} is on.`:'The auto task is off.');save();draw()}
 function reel(n,closed){if(S.fishT<0)S.fishT=bite();S.fishT-=n;while(S.fishT<=0){S.fishT+=bite();if(closed&&S.have.fish>=STACK)break;if(gain('fish'))say('Your first fish.')}}
-function autoRun(dt,closed){const a=S.auto;if(!a||!closed&&resting()||autoStuck())return;
+function autoRun(dt,closed){if(closed)autoWork(dt,true);else gather(()=>autoWork(dt))}
+function autoWork(dt,closed){const a=S.auto;if(!a||!closed&&resting()||autoStuck())return;
  if(a==='fish'){if(!closed||S.have.fish<STACK)reel(dt,closed);return}
  S.autoT+=dt;while(S.autoT>=AUTO_S&&!autoStuck()){S.autoT-=AUTO_S;work(a)}if(S.autoT>=AUTO_S)S.autoT=0}
-function farm(){if(waitFor('cropT'))return;if(S.cropT<0&&!lv('hoe')){say('You need a hoe to farm.');return}if(S.cropT<0){S.cropT=CROP_S;say('Crops planted.')}else{const all=CROPS[Math.max(1,toolTier('hoe'))],n=Math.min(all,space('crop'));if(!n){say(noRoom('crop'));return}S.cropT=-1;gain('crop',n);say(`Harvested ${n} crops.${n<all?' The rest did not fit.':''}`)}save();draw()}
+function farm(){if(waitFor('cropT'))return;if(S.cropT<0&&!lv('hoe')){say('You need a hoe to farm.');return}if(S.cropT<0){S.cropT=CROP_S;say('Crops planted.')}else{const all=CROPS[Math.max(1,toolTier('hoe'))],n=Math.min(all,space('crop'));if(!n){say(noRoom('crop'));return}S.cropT=-1;gather(()=>gain('crop',n),true);say(`Harvested ${n} crops.${n<all?' The rest did not fit.':''}`)}save();draw()}
 function swing(a){
  const now=performance.now();if(now-last<85||a==='quarry'&&!S.pick)return;const no=stuck(a);if(no){held='';say(no);draw();return}last=now;busyUntil=Date.now()+AUTO_WAIT_MS;
  if(AUTO[a]&&S.auto!==a&&AUTO[a].can()){S.auto=a;S.autoT=0;say(`Auto ${AUTO[a].ing} is on.`)} // working by hand also makes it the auto task
- work(a);draw()}
+ gather(()=>work(a),true);draw()}
 function pump(m){m.t+=1/kind(m).hand+1e-9;if(m.t<1)return;const[o,,n]=gives(m,m.q[0].k)[0];m.t=0;if(!--m.q[0].n)m.q.shift();if(send(m,o,n)&&FIRST[o])say(FIRST[o])}
 // One hit, by hand or on auto
 function work(a){
@@ -478,6 +484,14 @@ function drawProblems(fresh){const now=Date.now(),p=problems();if(fresh)alerts={
  while(ul.children.length>on.length)ul.lastChild.remove();while(ul.children.length<on.length)ul.append(document.createElement('li'));
  on.forEach((a,i)=>set(ul.children[i],a.text));
  const news=on.filter(a=>!a.told);if(news.length){news.forEach(a=>a.told=true);$('heard').textContent=news.map(a=>a.text).join(' ')}} // screen readers hear each problem once
+// The toast: each item adds up while more keeps coming, and goes 2.5 s after the last one
+const TOAST_MS=2500;let bag=new Map(),told={},tellAt=0,tellBy=0;
+function toast(k,n,byHand){const t=Date.now(),b=bag.get(k);bag.delete(k);bag.set(k,{n:(b?.n||0)+n,end:t+TOAST_MS});
+ if(byHand){if(!tellAt)tellBy=t+10000;tellAt=t+3000;told[k]=(told[k]||0)+n}drawToast()}
+function drawToast(){const t=Date.now(),e=$('toast');for(const[k,b]of bag)if(t>=b.end)bag.delete(k);e.classList.toggle('on',bag.size>0);
+ if(bag.size){const all=[...bag].slice(-4).reverse();while(e.children.length>all.length)e.lastChild.remove();while(e.children.length<all.length)e.append(document.createElement('span'));
+  all.forEach(([k,b],i)=>{const x=e.children[i];x.style.color=COL[k];set(x,`+${fmt(b.n)} ${RES[k]}`)})}
+ if(tellAt&&(t>=tellAt||t>=tellBy)){$('gains').textContent='Got '+Object.entries(told).map(([k,n])=>`${fmt(n)} ${RES[k].toLowerCase()}`).join(', ')+'.';told={};tellAt=0}} // screen readers hear one summary, and only for work done by hand
 const goal=()=>!S.tot.wood?'Punch the tree: tap the button, or press and hold.':!S.pick?'Get 4 wood for a wood pickaxe.':S.pick<2?'Dig 10 stone for a stone pickaxe.':
  S.depth<6?'Dig to 6 m, where clay starts.':S.depth<12?'Dig to 12 m, where gravel starts.':!S.tot.coal?'Dig to 25 m and look for dark seams.':!S.tot.copper?'Dig to 50 m, where copper and tin start.':!lv('furnace')?'Build a furnace to smelt your copper.':
  S.pick<3&&!lv('hammer')?'Smelt 4 copper ingots for a hammer.':S.pick<3&&!S.tot.tin?'Dig to 55 m, where tin starts.':S.pick<3&&!lv('smeltery')?S.have.searedbrick>=16?'Build the smeltery.':'Make 16 seared bricks for a smeltery. Sand and clay are at 0 to 50 m.':S.pick<3&&!lv('bellows')?!lv('sword')?'Craft a sword to hunt deer. The smeltery needs leather bellows.':S.have.leather<4&&!S.jobs.bellows?'Hunt deer for 4 leather to make bellows for the smeltery.':'Craft bellows for the smeltery.':S.pick<3?'Mix crushed copper and tin into bronze blend, and melt 3 for a bronze pickaxe.':
@@ -578,7 +592,7 @@ function drawGen(){const e=$('gen'),N=lv('heatgen'),G=S.gen;e.hidden=!N;if(!N)re
 function drawTiers(){const own=LIST.filter(k=>lv('barrel-'+k)),tk=$('tk'),key=own.join();$('tiers').hidden=!own.length;
  if(tk.dataset.k!==key){tk.dataset.k=key;tk.innerHTML=own.map(k=>`<option value="${k}">${RES[k]}</option>`).join('');if(!own.includes(tierFor))tierFor=own[0]||'';tk.value=tierFor}
  if(!tierFor)return;const t=[...TIERS].reverse().find(t=>lv(tierId(t.id,tierFor)));set($('tn2'),`Your ${t?t.n.toLowerCase():'wooden'} barrel holds ${barrel(tierFor)}.${t===TIERS.at(-1)?' It is fully upgraded.':''}`)}
-function draw(){drawTiers();
+function draw(){drawTiers();drawToast();
  drawHit($('hw'),'woods');drawHit($('hq'),'quarry');drawHit($('hh'),'hunt');
  {const why=autoStuck(),any=Object.keys(AUTO).filter(k=>AUTO[k].can());$('au').hidden=!any.length;
   document.querySelectorAll('[data-au]').forEach(b=>{const k=b.dataset.au;b.hidden=!!k&&!any.includes(k);att(b,'aria-pressed',k===S.auto)});
