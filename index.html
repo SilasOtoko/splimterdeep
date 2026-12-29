@@ -19,7 +19,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:bas
 .res b{font-variant-numeric:tabular-nums;text-align:right}
 #pk{font-weight:400;color:var(--dim)}#pk.full{color:#ff9d8a}#inv details{margin-top:8px;padding-top:0}#inv summary{font-size:14px;line-height:36px;cursor:pointer}#inv summary span{color:var(--dim);font-weight:400}#barrels,#tiers{margin-top:20px}#tn2{margin:0 0 8px}#tw,#bk,#tk{display:block;width:100%;min-height:44px;margin:4px 0 8px;padding:6px 10px;font:inherit;font-size:16px;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:4px}#gear{color:var(--dim);font-size:14px;margin-top:8px}
 #areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}#depth{font-size:20px;font-weight:700;margin-bottom:8px}
-.hit{position:relative;display:block;width:100%;min-height:76px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.mach .hit{margin-top:8px}.bar[hidden]{display:none}.hit{position:relative;display:block;width:100%;min-height:76px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .hit:active{border-color:#fff}.hit i{position:absolute;inset:0 auto 0 0;background:#3b4a3d}.hit span{position:relative;display:block}.hit span+span{font-size:13px;color:#d2d2d2}
 .note{font-size:13px;color:var(--dim);margin-top:8px}
 .mach summary{cursor:pointer;line-height:32px}.mach summary span{color:var(--dim)}details.mach:not([open]){padding-block:4px}.mach{margin-top:12px;border:1px solid var(--line);border-radius:4px;padding:10px 12px 12px}
@@ -61,7 +61,7 @@ textarea{display:block;width:100%;height:84px;background:#000;border:1px solid v
 {
 /* ---------- Balance: tune everything here ---------- */
 const SWING_MS=250, OFFLINE_CAP=8*3600, SMELT_S=6, CRAFT_S=2, TOOL_S=4, STACK=64, AUTO_S=1, AUTO_WAIT_MS=3000, PACK=128, BARREL=512, SWING_ENERGY=.2, MAX_ENERGY=100, PROP_EVERY=10, PROP_LOGS=2, GEN_RATE=2.5, GEN_FUEL=120, GEN_STORE=1000, SUN_POWER=8, DIG_S=5, DIG_POWER=15, CUT_S=8, CUT_POWER=5, DAY_S=600, CROP_S=1800,  FISH_S=[8,16];
-const RES={wood:'Wood',stone:'Stone',sand:'Sand',clay:'Clay',gravel:'Gravel',flint:'Flint',grog:'Grog (shattered pottery)',refclay:'Refractory clay',searedbrick:'Seared bricks',coal:'Coal',charcoal:'Charcoal',copper:'Copper ore',tin:'Tin ore',ore:'Iron ore',lead:'Lead ore',redstone:'Redstone',gold:'Gold ore',obsidian:'Obsidian',diamond:'Diamonds',copperbar:'Copper ingots',tinbar:'Tin ingots',bronzeblend:'Bronze blend',bronze:'Bronze ingots',ingot:'Iron ingots',brick:'Clay bricks',cokebrick:'Coke bricks',coke:'Coal coke',blastbrick:'Blast bricks',steel:'Steel ingots',leadbar:'Lead ingots',leaddust:'Crushed lead',goldbar:'Gold ingots',glass:'Glass',coppernugget:'Copper nuggets',tinnugget:'Tin nuggets',ironnugget:'Iron nuggets',goldnugget:'Gold nuggets',golddust:'Crushed gold',copperdust:'Crushed copper',tindust:'Crushed tin',irondust:'Crushed iron',wire:'Copper wire',coil:'Copper coils',circuit:'Circuits',casing:'Machine casings',advcasing:'Advanced casings',crop:'Crops',fish:'Fish',meat:'Meat'};
+const RES={wood:'Wood',stone:'Stone',sand:'Sand',clay:'Clay',gravel:'Gravel',flint:'Flint',grog:'Grog (shattered pottery)',refclay:'Refractory clay',searedbrick:'Seared bricks',coal:'Coal',charcoal:'Charcoal',copper:'Copper ore',tin:'Tin ore',ore:'Iron ore',lead:'Lead ore',redstone:'Redstone',gold:'Gold ore',obsidian:'Obsidian',diamond:'Diamonds',copperbar:'Copper ingots',tinbar:'Tin ingots',bronzeblend:'Bronze blend',bronze:'Bronze ingots',ingot:'Iron ingots',brick:'Clay bricks',cokebrick:'Coke bricks',coke:'Coal coke',blastbrick:'Blast bricks',steel:'Steel ingots',leadbar:'Lead ingots',leaddust:'Crushed lead',goldbar:'Gold ingots',glass:'Glass',coppernugget:'Copper nuggets',tinnugget:'Tin nuggets',ironnugget:'Iron nuggets',goldnugget:'Gold nuggets',golddust:'Crushed gold',copperdust:'Crushed copper',tindust:'Crushed tin',irondust:'Crushed iron',wire:'Copper wire',coil:'Copper coils',circuit:'Circuits',casing:'Machine casings',advcasing:'Advanced casings',crop:'Crops',fish:'Fish',meat:'Meat',leather:'Leather'};
 let barrelFor='stone', tierFor=''; // picked in the barrel menus
 // An item with a barrel is kept only there. Everything else shares one storage: PACK, plus what each chest adds
 const CHEST_KINDS=[
@@ -70,7 +70,7 @@ const CHEST_KINDS=[
  {id:'ironchest',n:'Iron chest',adds:512,c:{wood:16,ingot:8},see:s=>s.pick>0&&s.tot.ingot},
  {id:'goldchest',n:'Gold chest',adds:1024,c:{wood:16,goldbar:8},see:s=>s.pick>0&&s.tot.goldbar},
  {id:'diamondchest',n:'Diamond chest',adds:2048,c:{wood:16,diamond:4},see:s=>s.pick>0&&s.tot.diamond}];
-const COL={wood:'#dd9a66',stone:'#b9b9b9',sand:'#ead9a0',clay:'#a9c0c9',gravel:'#c9aa9c',flint:'#8fbbe6',grog:'#cf9a80',refclay:'#cfc0a6',searedbrick:'#b3a6b0',bronzeblend:'#d8b083',bronze:'#e0a458',coal:'#a79dbb',charcoal:'#bda58f',copper:'#ff8a4c',tin:'#cfe0e6',ore:'#eeb3a2',lead:'#9fb0dc',redstone:'#ff6b6b',gold:'#ffd84a',obsidian:'#b48af0',diamond:'#7df0ea',copperbar:'#ffa877',tinbar:'#e4f0f4',ingot:'#ffffff',brick:'#e58d74',cokebrick:'#d3a98c',coke:'#a5a5b5',blastbrick:'#e0a05c',steel:'#a9cdf5',leadbar:'#b3c1ee',leaddust:'#a3b2dd',goldbar:'#ffe27a',glass:'#cdeef2',coppernugget:'#ffa06a',tinnugget:'#dbe9ee',ironnugget:'#eec3b6',goldnugget:'#ffe066',golddust:'#f0cf5a',copperdust:'#ff9d6b',tindust:'#d5e3e8',irondust:'#e3b3a6',wire:'#ffb48a',coil:'#f59a5c',circuit:'#8fe0a0',casing:'#c3cede',advcasing:'#a9b8ea',crop:'#c9dc7a',fish:'#8ed0e0',meat:'#f09a9a'};
+const COL={wood:'#dd9a66',stone:'#b9b9b9',sand:'#ead9a0',clay:'#a9c0c9',gravel:'#c9aa9c',flint:'#8fbbe6',grog:'#cf9a80',refclay:'#cfc0a6',searedbrick:'#b3a6b0',bronzeblend:'#d8b083',leather:'#d19a6a',bronze:'#e0a458',coal:'#a79dbb',charcoal:'#bda58f',copper:'#ff8a4c',tin:'#cfe0e6',ore:'#eeb3a2',lead:'#9fb0dc',redstone:'#ff6b6b',gold:'#ffd84a',obsidian:'#b48af0',diamond:'#7df0ea',copperbar:'#ffa877',tinbar:'#e4f0f4',ingot:'#ffffff',brick:'#e58d74',cokebrick:'#d3a98c',coke:'#a5a5b5',blastbrick:'#e0a05c',steel:'#a9cdf5',leadbar:'#b3c1ee',leaddust:'#a3b2dd',goldbar:'#ffe27a',glass:'#cdeef2',coppernugget:'#ffa06a',tinnugget:'#dbe9ee',ironnugget:'#eec3b6',goldnugget:'#ffe066',golddust:'#f0cf5a',copperdust:'#ff9d6b',tindust:'#d5e3e8',irondust:'#e3b3a6',wire:'#ffb48a',coil:'#f59a5c',circuit:'#8fe0a0',casing:'#c3cede',advcasing:'#a9b8ea',crop:'#c9dc7a',fish:'#8ed0e0',meat:'#f09a9a'};
 // from = depth you must have reached before a block appears, by = amount dropped, or [least, most], pick = pickaxe tier needed
 const BLOCKS={
  tree:{n:'Tree',hp:24,give:'wood'},
@@ -117,7 +117,7 @@ const ITEMS=[
  {id:'sand',g:'Craft',n:'Sand',d:'Crush 1 gravel into 1 sand with your hammer.',c:{gravel:1},see:s=>s.up.hammer,make:1},
  {id:'pick1',g:'Craft',n:'Wood pickaxe',d:'Lets you break stone and dig down to 50 m.',c:{wood:4},see:s=>s.tot.wood,pick:1},
  {id:'axe1',g:'Craft',n:'Wood axe',d:'Chops twice as fast as fists.',c:{wood:6},see:s=>s.pick>0,axe:1},
- {id:'sword',g:'Craft',n:'Wood sword',d:'Lets you hunt deer for meat.',c:{wood:2},max:1,tool:1,see:s=>s.tot.wood},
+ {id:'sword',g:'Craft',n:'Wood sword',d:'Lets you hunt deer for meat and leather.',c:{wood:2},max:1,tool:1,see:s=>s.tot.wood},
  {id:'pole',g:'Craft',n:'Wood fishing pole',d:'Lets you fish for food.',c:{wood:2},max:1,tool:1,see:s=>s.tot.wood},
  {id:'hoe',g:'Craft',n:'Wood hoe',d:'Lets you plant and harvest crops.',c:{wood:2},max:1,tool:1,see:s=>s.tot.wood},
  {id:'furnace',g:'Craft',n:'Furnace',d:'Smelts ores into ingots, clay into bricks, sand into glass and wood into charcoal, 6 seconds each. 1 coal or charcoal smelts 8 items.',c:{stone:25},max:1,tool:1,see:s=>s.tot.stone},
@@ -127,7 +127,8 @@ const ITEMS=[
  {id:'bronzeblend',g:'Craft',n:'Bronze blend',d:'Mix 3 crushed copper with 1 crushed tin. The smeltery melts it into 1 bronze ingot.',c:{copperdust:3,tindust:1},see:s=>s.up.hammer&&s.tot.copper&&s.tot.tin,make:1},
  {id:'grog',only:'smeltery',g:'Craft',n:'Grog (shattered pottery)',d:'Crush 1 clay brick with your hammer. It goes into refractory clay.',c:{brick:1},see:s=>s.up.hammer,make:1},
  {id:'refclay',only:'smeltery',g:'Craft',n:'Refractory clay',d:'Smelt it in a furnace to get seared bricks.',c:{sand:1,clay:1,grog:1},see:s=>s.up.hammer,make:1},
- {id:'smeltery',g:'Craft',n:'Smeltery',d:'Melts bronze blend into bronze ingots, 6 seconds each. 1 coal or charcoal melts 8.',c:{searedbrick:16},max:1,tool:1,see:s=>s.tot.copper},
+ {id:'smeltery',g:'Craft',n:'Smeltery',d:'Melts bronze blend into bronze ingots. You heat it by pumping bellows, and 1 coal or charcoal melts 8.',c:{searedbrick:16},max:1,tool:1,see:s=>s.tot.copper},
+ {id:'bellows',g:'Craft',n:'Bellows',d:'Pump them by hand to heat the smeltery. Hunt deer for the leather.',c:{leather:4,wood:4},max:1,tool:1,see:s=>s.tot.copper},
  {id:'cokebrick',only:'cokeoven',g:'Craft',n:'Coke bricks',d:'For the coke oven. Smelt clay in a furnace to get clay bricks.',c:{sand:1,clay:1,brick:1},see:s=>s.tot.clay||s.tot.brick,make:1},
  {id:'cokeoven',g:'Craft',n:'Coke oven',d:'Bakes coal into coal coke, 60 seconds each. 1 coal or charcoal as fuel bakes 8.',c:{cokebrick:27},max:1,tool:1,see:s=>s.tot.clay||s.tot.cokebrick},
  {id:'ingot',g:'Craft',n:'Iron ingots',d:'9 iron nuggets make 1 ingot.',c:{ironnugget:9},see:s=>s.tot.ironnugget,make:1},
@@ -173,7 +174,7 @@ const ITEMS=[
 const toolTier=k=>lv(k)?[6,5,4,3,2].find(t=>lv(k+t))||1:0;
 
 const FOOD={crop:10,fish:20,meat:25}; // energy each one gives
-// Machines work through a queue, first in, first out. make = input -> output, fuels = what it can burn, per = items one piece of fuel smelts (1 if left out), s = seconds per item, power = power per second while running, out = how many each item makes (amt = exceptions), need = items used at a time, rand = inputs with a random result, tell = show the recipe
+// Machines work through a queue, first in, first out. make = input -> output, fuels = what it can burn, per = items one piece of fuel smelts (1 if left out), s = seconds per item, power = power per second while running, out = how many each item makes (amt = exceptions), need = items used at a time, rand = inputs with a random result, tell = show the recipe, hand = pumps of the bellows per item, for machines that only run by hand
 const SMELTS={clay:'brick',refclay:'searedbrick',sand:'glass',copper:'copperbar',tin:'tinbar',ore:'ingot',lead:'leadbar',gold:'goldbar',wood:'charcoal',leaddust:'leadbar',golddust:'goldbar',copperdust:'copperbar',tindust:'tinbar',irondust:'ingot'};
 // What the advanced crusher finds: [item, chance in %, amount]. Anything short of 100% is a chance of nothing
 const SIFT={
@@ -188,7 +189,7 @@ const MACH={
  press:{n:'Mechanical press',verb:'Press',power:5,s:4,need:9,tell:1,make:{ironnugget:'ingot',coppernugget:'copperbar',tinnugget:'tinbar',goldnugget:'goldbar'}},
  efurnace:{n:'Electric furnace',verb:'Smelt',power:5,s:3,make:SMELTS,amt:{wood:3}},
  // extra = what each batch also takes from storage, the way fuel does
- smeltery:{n:'Smeltery',verb:'Melt',fuels:['coal','charcoal'],per:8,s:6,make:{bronzeblend:'bronze'}},
+ smeltery:{n:'Smeltery',verb:'Melt',fuels:['coal','charcoal'],per:8,hand:12,make:{bronzeblend:'bronze'}},
  cokeoven:{n:'Coke oven',verb:'Bake',fuels:['coal','charcoal'],per:8,s:60,make:{coal:'coke'}},
  blastfurnace:{n:'Blast furnace',verb:'Smelt',fuels:['coke'],unit:'iron ingot',s:60,make:{ingot:'steel'}}};
 // Fuel for one item: m.fu is the player's choice where there is one
@@ -241,10 +242,10 @@ const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;if(!(o.v>=6))o=
   const y=x.pull;const buf={};for(const k in mk){const n=Math.floor(x.buf?.[k]);if(n>0&&n<=1e4)buf[k]=n}
   return{buf,pull:y&&Object.hasOwn(mk,y.k)&&y.n>=1&&y.n<=1e9?{k:y.k,n:Math.floor(y.n)}:null,id:x.id||nid++,k:x.k,q,heat:h>0&&h<1e6?Math.floor(h):0,on:x.on!==false||!q.length,shut:x.shut===true,fu:M.fuels?.includes(x.fu)?x.fu:M.fuels?.[0]||'',sel:Object.hasOwn(mk,x.sel)?x.sel:Object.keys(mk)[0],t:q.length&&x.t>=0&&x.t<1?x.t:0}});
  // fac = factories, each an ordered list of machine ids. A machine can only be in one
- {const used=new Set();let fid=1;r.fac=(Array.isArray(o.fac)?o.fac:[]).filter(x=>x&&Array.isArray(x.ms)).slice(0,99).map(x=>{const ms=x.ms.filter(i=>r.m.some(m=>m.id===i)&&!used.has(i)&&used.add(i));
+ {const used=new Set();let fid=1;r.fac=(Array.isArray(o.fac)?o.fac:[]).filter(x=>x&&Array.isArray(x.ms)).slice(0,99).map(x=>{const ms=x.ms.filter(i=>r.m.some(m=>m.id===i&&!MACH[m.k].hand)&&!used.has(i)&&used.add(i));
    return{id:fid++,n:String(x.n||'').trim().slice(0,24)||'Factory '+(fid-1),ms,on:x.on!==false,shut:x.shut===true}});r.fid=Math.max(fid,Number.isInteger(o.fid)&&o.fid<1e9?o.fid:1);
   for(const x of r.fac)for(const i of x.ms)r.m.find(m=>m.id===i).on=x.on;
-  for(const m of r.m)if(!used.has(m.id)){for(const k in m.buf)r.have[k]+=m.buf[k];m.buf={}}}
+  for(const m of r.m)if(!used.has(m.id)){if(MACH[m.k].hand)m.on=true;for(const k in m.buf)r.have[k]+=m.buf[k];m.buf={}}}
  r.nid=nid;for(const k in MACH){const n=r.m.filter(m=>m.k===k).length;if(n)r.up[k]=n;else delete r.up[k]}
  {const x=o.dig||{},ok=(n,m)=>n>0&&n<=m?n:0;r.dig={on:x.on!==false,t:ok(x.t,1),left:Math.floor(ok(x.left,PROP_EVERY)),n:Math.floor(ok(x.n,1e12))};const y=o.cut||{};r.cut={on:y.on!==false,t:ok(y.t,1),n:Math.floor(ok(y.n,1e12))}}
  {const x=o.gen||{},ok=(n,m)=>n>0&&n<=m?n:0;r.gen={fuel:Math.floor(ok(x.fuel,1e6)),e:Math.min(GEN_FUEL,ok(x.e,1e6)),on:x.on!==false,fu:x.fu==='charcoal'?'charcoal':'coal',pull:['coal','charcoal'].includes(x.pull?.k)&&x.pull.n>=1&&x.pull.n<=1e9?{k:x.pull.k,n:Math.floor(x.pull.n)}:null};r.power=Math.max(0,r.power)}
@@ -309,16 +310,18 @@ const roll=()=>{ // choose the next underground block; the first of each kind is
 // Runs f, and follows it down if it opened a deeper level while you were at the bottom
 const follow=f=>{const at=lowest();f();if(at&&!lowest()){S.lvl=deepest();say(`You reached a new level, ${LEVELS[S.lvl].from} to ${LEVELS[S.lvl].to} m.`)}};
 function setLevel(i){if(!canReach(i)||i===S.lvl)return;S.lvl=i;held='';say(`Now mining at ${LEVELS[i].from} to ${LEVELS[i].to} m.`);save();draw()}
-const NEW={wood:'Your first wood. Four make a pickaxe.',stone:'Stone! Ten of these make a better pickaxe.',sand:'Sand. It goes into coke bricks.',clay:'Clay. A furnace can turn it into clay bricks.',gravel:'Loose gravel. Some of it hides flint.',coal:'Coal! The furnace will need it.',copper:'Copper! Smelt it for a hammer, or crush it for bronze.',tin:'Tin. Crushed with copper, it melts into bronze.',meat:'Meat! It gives the most energy.',ore:'Iron at last. It needs a furnace.',lead:'Lead, dull and heavy. Advanced machines need it.',redstone:'Redstone! It hums faintly. The circuits in every machine need it.',gold:'Gold! Rare, and slow to dig out.',obsidian:'Obsidian, the hardest rock down here.',diamond:'Diamonds! The rarest find of all. Five make a pickaxe.',flint:'A sharp piece of flint, hidden in the gravel.'};
+const NEW={wood:'Your first wood. Four make a pickaxe.',stone:'Stone! Ten of these make a better pickaxe.',sand:'Sand. It goes into coke bricks.',clay:'Clay. A furnace can turn it into clay bricks.',gravel:'Loose gravel. Some of it hides flint.',coal:'Coal! The furnace will need it.',copper:'Copper! Smelt it for a hammer, or crush it for bronze.',tin:'Tin. Crushed with copper, it melts into bronze.',meat:'Meat! It gives the most energy.',leather:'Meat and leather! Four pieces of leather make bellows.',ore:'Iron at last. It needs a furnace.',lead:'Lead, dull and heavy. Advanced machines need it.',redstone:'Redstone! It hums faintly. The circuits in every machine need it.',gold:'Gold! Rare, and slow to dig out.',obsidian:'Obsidian, the hardest rock down here.',diamond:'Diamonds! The rarest find of all. Five make a pickaxe.',flint:'A sharp piece of flint, hidden in the gravel.'};
 const yields=by=>Array.isArray(by)?by[0]+Math.floor(Math.random()*(by[1]-by[0]+1)):by; // [1,3] means 1 to 3
 const drop=k=>{const g=BLOCKS[k].give;if(gain(g,yields(BLOCKS[k].by))&&NEW[g])say(NEW[g]);
+ if(k==='deer'&&gain('leather'))say(NEW.leather);
  if(k==='gravel'&&(!S.tot.flint&&S.tot.gravel>=3||Math.random()<.3)){if(gain('flint'))say(NEW.flint);return 'flint'}};
 const power=a=>a==='quarry'?PICK[S.pick]:a==='hunt'?SWORD[Math.max(1,toolTier('sword'))]:tired()?1:AXE[S.axe];
 const tired=()=>S.energy<SWING_ENERGY;
 const noProps=()=>S.dug>=S.prop&&S.have.wood<PROP_LOGS;
 // With no energy you can still chop, at 1 damage, but only until you own a food tool, so nobody gets stuck
 const canFeed=()=>lv('sword')||lv('pole')||lv('hoe');
-const stuck=a=>a==='fish'?(!lv('pole')?'You need a fishing pole to fish.':space('fish')?'':noRoom('fish')):a==='hunt'?(lv('sword')?'':'You need a sword to hunt.'):a==='woods'&&!canFeed()?'':tired()?'Too tired. Eat something first.':a==='quarry'&&noProps()?`You need ${PROP_LOGS} wood for supports.`:'';
+const bellowed=()=>S.m.find(m=>kind(m).hand&&m.q.length); // the machine the bellows are heating
+const stuck=a=>a==='bellows'?(!lv('bellows')?'You need bellows to heat it.':!bellowed()?'Put bronze blend in first.':blocked(bellowed())?noRoom('bronze'):tired()?'Too tired. Eat something first.':''):a==='fish'?(!lv('pole')?'You need a fishing pole to fish.':space('fish')?'':noRoom('fish')):a==='hunt'?(lv('sword')?'':'You need a sword to hunt.'):a==='woods'&&!canFeed()?'':tired()?'Too tired. Eat something first.':a==='quarry'&&noProps()?`You need ${PROP_LOGS} wood for supports.`:'';
 const waitFor=k=>S[k]>0;
 function eat(k){if(S.have[k]<1||S.energy>=MAX_ENERGY)return;S.have[k]--;S.energy=Math.min(MAX_ENERGY,S.energy+FOOD[k]);save();draw()}
 // fishT = pulls left until the next catch, or -1 before the first cast. By hand each swing is one pull, and auto makes one a second
@@ -337,11 +340,13 @@ function swing(a){
  const now=performance.now();if(now-last<85||a==='quarry'&&!S.pick)return;const no=stuck(a);if(no){held='';say(no);draw();return}last=now;busyUntil=Date.now()+AUTO_WAIT_MS;
  if(AUTO[a]&&S.auto!==a&&AUTO[a].can()){S.auto=a;S.autoT=0;say(`Auto ${AUTO[a].ing} is on.`)} // working by hand also makes it the auto task
  work(a);draw()}
+function pump(m){m.t+=1/kind(m).hand+1e-9;if(m.t<1)return;const[o,,n]=gives(m,m.q[0].k)[0];m.t=0;if(!--m.q[0].n)m.q.shift();if(send(m,o,n)&&FIRST[o])say(FIRST[o])}
 // One hit, by hand or on auto
 function work(a){
  if(a==='fish'){reel(1);return}
  if(a==='quarry'&&S.dug>=S.prop){S.have.wood-=PROP_LOGS;S.prop+=PROP_EVERY;say(`Used ${PROP_LOGS} wood for supports.`)}
  if(a!=='hunt')S.energy=Math.max(0,Math.round((S.energy-SWING_ENERGY)*10)/10);
+ if(a==='bellows'){pump(bellowed());return}
  const t=S.t[a];t.hp-=power(a);
  if(t.hp<=0){const g=BLOCKS[t.k].give;if(!space(g))say(noRoom(g));drop(t.k);if(a==='quarry'){S.dug++;if(lowest()&&S.depth<DEPTH[S.pick])follow(()=>S.depth++);t.k=roll()}t.hp=BLOCKS[t.k].hp}}
 // Generators only burn what fits in storage, so no fuel is wasted when it is full
@@ -365,6 +370,7 @@ const takes=m=>[...Object.keys(kind(m).make),...Object.keys(kind(m).rand||{})]; 
 const gives=(m,k)=>kind(m).make[k]?[[kind(m).make[k],100,kind(m).amt?.[k]??kind(m).out??1]]:kind(m).rand[k];
 // Factories: what a machine makes goes to the next machine in line that can use it, and to storage if none can. m.buf = items passed to it and not loaded yet
 const facOf=m=>S.fac.find(f=>f.ms.includes(m.id)), crew=f=>f.ms.map(i=>S.m.find(m=>m.id===i)), free=()=>S.m.filter(m=>!facOf(m));
+const linkable=()=>free().filter(m=>!kind(m).hand); // a factory runs by itself, so it can't use a machine worked by hand
 const spare=k=>free().some(m=>m.k===k); // one-time machines can be built again once every one of them is in a factory
 const nextFor=(m,o)=>{const f=facOf(m);return f&&crew(f).slice(f.ms.indexOf(m.id)+1).find(x=>takes(x).includes(o))};
 const roomOut=(m,o)=>{const d=nextFor(m,o);return d?Math.max(0,STACK-(d.buf[o]||0)):space(o)};
@@ -379,7 +385,7 @@ const lacks=m=>{const f=fuel(m),x=extras(m).find(([e,c])=>S.have[e]<c);return x?
 const starved=m=>!m.q.length&&Object.values(m.buf).some(n=>n>=needs(m))&&!!lacks(m); // has work but can't start it
 function setFac(f,on){f.on=on;for(const m of crew(f))m.on=on}
 function newFac(n){const id=S.fid++;S.fac.push({id,n:n.trim().slice(0,24)||'Factory '+id,ms:[],on:true,shut:false});say(`${S.fac.at(-1).n} made. Add some machines to it.`);save();draw();return id}
-function join(f,m){if(!m||facOf(m))return;m.pull=null;m.on=f.on;f.ms.push(m.id);say(`${title(m)} is now in ${f.n}.`);save();draw()}
+function join(f,m){if(!m||facOf(m)||kind(m).hand)return;m.pull=null;m.on=f.on;f.ms.push(m.id);say(`${title(m)} is now in ${f.n}.`);save();draw()}
 function leave(f,m){f.ms=f.ms.filter(i=>i!==m.id);m.pull=null;m.on=true;for(const k in m.buf)S.have[k]+=m.buf[k];m.buf={}}
 function moveUp(f,m){const i=f.ms.indexOf(m.id);if(i<1)return;const first=crew(f)[0];if(i===1&&first.pull){first.pull=null;say('Order cancelled, because a different machine is first now.')}[f.ms[i-1],f.ms[i]]=[f.ms[i],f.ms[i-1]];save();draw()}
 function closeFac(f){for(const m of crew(f))leave(f,m);S.fac=S.fac.filter(x=>x!==f);say(`${f.n} is gone. Its machines are free again.`);save();draw()}
@@ -411,7 +417,7 @@ function tick(dt,closed){
  for(const u of ITEMS){const j=S.jobs[u.id];if(!j)continue;const fit=u.make&&!u.store?Math.floor(space(u.id)/u.make):1/0;j.t+=dt/secs(u);const n=Math.min(j.n,fit,Math.floor(j.t));if(n){j.n-=n;j.t-=n}if(j.t>=1)j.t=.9999;if(!n)continue;if(!j.n)delete S.jobs[u.id];finish(u,n)}
  S.m.forEach(feed);S.m.forEach(pull);pullGen();
  {const need=using()*dt;ration=need>S.power?S.power/need:1}
- for(const m of S.m){const q=m.q,M=kind(m);if(!q.length||!m.on||blocked(m))continue;let w=dt;if(M.power)w=draws(Math.min(dt,(inside(m)-m.t)*M.s),M.power,pid(m));
+ for(const m of S.m){const q=m.q,M=kind(m);if(M.hand||!q.length||!m.on||blocked(m))continue;let w=dt;if(M.power)w=draws(Math.min(dt,(inside(m)-m.t)*M.s),M.power,pid(m));
   m.t+=w/M.s+(M.power?1e-9:0);let n=Math.floor(m.t);
   while(n>0&&q.length&&!blocked(m)){const k=q[0].k,g=gives(m,k),sure=!!M.make[k],c=sure?Math.min(n,q[0].n,Math.floor(roomOut(m,g[0][0])/g[0][2])):1;q[0].n-=c;n-=c;m.t-=c;if(!q[0].n)q.shift();const got=sure?g[0]:sift(k);if(got&&send(m,got[0],got[2]*c)&&FIRST[got[0]])say(FIRST[got[0]])}
   if(!q.length)m.t=0;else if(m.t>=1)m.t=.9999}
@@ -438,7 +444,7 @@ function toggle(m){if(!m.q.length&&!m.pull)return;m.on=!m.on;say(`${title(m)} ${
 function unload(m,out={}){const back=(k,n)=>{S.have[k]+=n;out[k]=(out[k]||0)+n};m.pull=null;for(const e of m.q){back(e.k,e.n*needs(m));for(const[x,c]of extras(m))back(x,c*e.n);if(kind(m).fuels)m.heat+=e.n}for(const k in m.buf)back(k,m.buf[k]);m.q=[];m.buf={};m.t=0;return out}
 const listed=out=>Object.entries(out).map(([k,n])=>fmt(n)+' '+RES[k].toLowerCase()).join(', ');
 function clearFac(f){if(f.on)return;const out={};for(const m of crew(f))unload(m,out);say(Object.keys(out).length?`Took out ${listed(out)}. Any fuel stays inside.`:'There was nothing to take out.');save();draw()}
-function clear(m){if(m.on||!m.q.length)return;const out=unload(m);m.on=true;say(`Removed ${listed(out)}.${kind(m).fuels?' The fuel stays inside.':''}`);save();draw()}
+function clear(m){if(m.on&&!kind(m).hand||!m.q.length)return;const out=unload(m);m.on=true;say(`Removed ${listed(out)}.${kind(m).fuels?' The fuel stays inside.':''}`);save();draw()}
 function buy(u,n=1){if(owned(u)||!u.make&&busy(u))return;
  if(n<1||!can(u,n)){say('You need more materials for that.');return}
  for(const[k,c]of Object.entries(cost(u)))S.have[k]-=c*n;
@@ -474,7 +480,7 @@ function drawProblems(fresh){const now=Date.now(),p=problems();if(fresh)alerts={
  const news=on.filter(a=>!a.told);if(news.length){news.forEach(a=>a.told=true);$('heard').textContent=news.map(a=>a.text).join(' ')}} // screen readers hear each problem once
 const goal=()=>!S.tot.wood?'Punch the tree: tap the button, or press and hold.':!S.pick?'Get 4 wood for a wood pickaxe.':S.pick<2?'Dig 10 stone for a stone pickaxe.':
  S.depth<6?'Dig to 6 m, where clay starts.':S.depth<12?'Dig to 12 m, where gravel starts.':!S.tot.coal?'Dig to 25 m and look for dark seams.':!S.tot.copper?'Dig to 50 m, where copper and tin start.':!lv('furnace')?'Build a furnace to smelt your copper.':
- S.pick<3&&!lv('hammer')?'Smelt 4 copper ingots for a hammer.':S.pick<3&&!S.tot.tin?'Dig to 55 m, where tin starts.':S.pick<3&&!lv('smeltery')?S.have.searedbrick>=16?'Build the smeltery.':'Make 16 seared bricks for a smeltery. Sand and clay are at 0 to 50 m.':S.pick<3?'Mix crushed copper and tin into bronze blend, and melt 3 for a bronze pickaxe.':
+ S.pick<3&&!lv('hammer')?'Smelt 4 copper ingots for a hammer.':S.pick<3&&!S.tot.tin?'Dig to 55 m, where tin starts.':S.pick<3&&!lv('smeltery')?S.have.searedbrick>=16?'Build the smeltery.':'Make 16 seared bricks for a smeltery. Sand and clay are at 0 to 50 m.':S.pick<3&&!lv('bellows')?!lv('sword')?'Craft a sword to hunt deer. The smeltery needs leather bellows.':S.have.leather<4&&!S.jobs.bellows?'Hunt deer for 4 leather to make bellows for the smeltery.':'Craft bellows for the smeltery.':S.pick<3?'Mix crushed copper and tin into bronze blend, and melt 3 for a bronze pickaxe.':
  !S.tot.ore?'Dig to 150 m, where iron starts.':S.pick<4?'Smelt 3 iron ingots for an iron pickaxe.':!lv('cokeoven')?S.have.cokebrick>=27?'Build the coke oven.':'Craft 27 coke bricks for a coke oven. Sand and clay are at 0 to 50 m.':!S.tot.coke?'Bake coal into coke in the coke oven.':!lv('blastfurnace')&&S.have.blastbrick>=27?'Build the blast furnace.':!lv('blastfurnace')&&!lv('hammer')&&!S.have.ironnugget?'Craft a hammer to get iron nuggets for blast bricks.':!lv('blastfurnace')?'Craft 27 blast bricks for a blast furnace. Clay is at 0 to 50 m.':!S.tot.steel?'Turn iron ingots into steel in the blast furnace.':S.pick<5?'Make 15 steel ingots for a steel pickaxe.':!S.tot.redstone||!S.tot.lead||!S.tot.gold?'Dig past 500 m, where gold, lead and redstone start.':!lv('heatgen')?'Build a heat generator in Machines.':!lv('crusher')?'Build a crusher to double your ingots.':!lv('efurnace')?'Build an electric furnace.':!lv('pipes')?'Make pipes so your machines can load themselves.':S.fid<2&&S.m.length>1?'Link two machines in the Factories tab.':!lv('autoquarry')?'Build a quarry to dig for you.':!lv('wind')&&!lv('solar')?'Build a wind turbine or solar panel for power without fuel.':!lv('treecutter')?'Build a tree cutter to keep the quarry in wood.':!lv('advcrusher')?'Build an advanced crusher to get metal from plain stone.':!lv('press')?'Build a mechanical press to turn nuggets into ingots.':S.depth<650?'Dig to 650 m, where diamonds start.':S.pick<6?'Find 5 diamonds for a diamond pickaxe.':S.depth<800?'Dig to 800 m, where obsidian starts.':S.depth<1400?'Reach 1400 m with your diamond pickaxe.':'You reached 1400 m, the end for now. Keep digging if you like.';
 
 /* ---------- Interface ---------- */
@@ -505,9 +511,10 @@ const panel=m=>{const M=kind(m),e=document.createElement('details');e.className=
 <div class="many pick" role="group" aria-label="What to load">${takes(m).map(k=>`<button data-k="${k}">${RES[k].replace(/ (ore|logs|nuggets)/,'')}</button>`).join('')}</div>
 ${M.fuels?.length>1?`<div class="fuel"><span>Fuel</span><div class="many pick" role="group" aria-label="Fuel">${M.fuels.map(k=>`<button data-fu="${k}">${RES[k]}</button>`).join('')}</div></div>`:''}
 <p class="note" hidden></p><div class="many"><button data-op="1">${M.verb} 1</button><button data-op="16">${M.verb} 16</button><button data-op="64"></button></div>
+${M.hand?`<button class="hit" data-a="bellows"><i></i><span></span><span></span></button>`:''}
 <div class="pipe" hidden><label for="pn-${m.id}">Pull from storage</label><div class="pull"><input type="number" inputmode="numeric" min="${M.need||1}" step="${M.need||1}" id="pn-${m.id}"><button data-op="fill">All</button><button data-op="pull">Pull</button></div><p class="note" hidden></p><button data-op="cancel" hidden>Cancel this order</button></div>
 <div class="many"><button data-op="stop"></button><button data-op="clear">Remove all items</button></div>`;
- e.ontoggle=()=>{const x=S.m.find(x=>x.id===m.id);if(x)x.shut=!e.open};return e};
+ e.ontoggle=()=>{const x=S.m.find(x=>x.id===m.id);if(x)x.shut=!e.open};e.querySelectorAll('.hit').forEach(hold);return e};
 function drawMachs(fresh){const P=$('Processing');if(fresh)P.textContent='';const mine=free(),key=mine.map(m=>m.id).join()||'none';
  if(P.dataset.o!==key||fresh){P.dataset.o=key;const have=new Map([...P.children].map(e=>[+e.dataset.m,e]));P.replaceChildren(...mine.map(m=>have.get(m.id)||panel(m)));if(!mine.length){P.innerHTML='<p>All your machines are in factories. Craft another to use one by itself.</p>'}}
  mine.forEach(drawMach)}
@@ -527,7 +534,7 @@ function drawFacs(fresh){const L=$('fl'),key=S.fac.map(f=>f.id).join();if(fresh)
 function drawFac(f){const e=$('f-'+f.id),$$=q=>e.querySelector(q),ms=crew(f),a=ms[0],low=k=>RES[k].toLowerCase(),ol=$$('.line'),key=f.ms.join()+'|'+S.m.length;
  if(ol.dataset.o!==key){ol.dataset.o=key;ol.innerHTML=ms.map((m,i)=>`<li data-m="${m.id}"><b>${i+1}. ${title(m)}</b><p class="does"></p><p class="st"></p><div class="bar"><i class="fb"></i></div><div class="many" hidden>${i?`<button data-fo="up" aria-label="Move ${title(m)} up">Move up</button>`:''}<button data-fo="out" aria-label="Remove ${title(m)} from the factory">Remove</button></div></li>`).join('');
   const P=$$('.run .pick'),ks=a?takes(a):[];P.innerHTML=ks.map(k=>`<button data-k="${k}">${RES[k].replace(/ (ore|logs|nuggets)/,'')}</button>`).join('')}
- const fk=free().map(m=>m.id+title(m)).join(),sel=$$('.set select');if(sel.dataset.o!==fk){const v=sel.value;sel.dataset.o=fk;sel.innerHTML=free().map(m=>`<option value="${m.id}">${title(m)}</option>`).join('');if([...sel.options].some(x=>x.value===v))sel.value=v;sel.parentNode.hidden=$$('.set>label').hidden=!sel.options.length;$$('.nofree').hidden=!!sel.options.length}
+ const fk=linkable().map(m=>m.id+title(m)).join(),sel=$$('.set select');if(sel.dataset.o!==fk){const v=sel.value;sel.dataset.o=fk;sel.innerHTML=linkable().map(m=>`<option value="${m.id}">${title(m)}</option>`).join('');if([...sel.options].some(x=>x.value===v))sel.value=v;sel.parentNode.hidden=$$('.set>label').hidden=!sel.options.length;$$('.nofree').hidden=!!sel.options.length}
  const known=a?options(a):[];if(known.length&&!known.includes(a.sel))a.sel=known[0];
  const work=ms.some(m=>m.q.length&&!blocked(m)&&!(kind(m).power&&dry(pid(m)))),any=ms.some(m=>m.q.length||Object.keys(m.buf).length);
  set($$('summary b'),f.n);set($$('summary span'),!ms.length?'empty':!f.on?'stopped':work?'running':any?'waiting':a.pull?'waiting for '+(pullWait(a)||'room'):'idle');
@@ -540,19 +547,21 @@ function drawFac(f){const e=$('f-'+f.id),$$=q=>e.querySelector(q),ms=crew(f),a=m
  set($$('[data-fo=stop]'),f.on?'Stop':'Start');$$('[data-fo=clear]').hidden=f.on||!any}
 function drawMach(m){const e=$('m-'+m.id),M=kind(m),$$=q=>e.querySelector(q),x=needs(m),low=k=>RES[k].toLowerCase();
  const known=options(m);if(known.length&&!known.includes(m.sel))m.sel=known[0];
- const tot=inside(m),n=room(m),f=fuel(m),id=pid(m),slow=M.power?shortOn(id,M.power):'',time=dur(Math.ceil((tot-m.t)*M.s/(M.power&&!dry(id)?Math.min(1,share[id]??1):1))),wait=tot&&m.on&&(blocked(m)?` Waiting for room for ${gives(m,m.q[0].k).map(g=>low(g[0])).join(' or ')}.`:slow&&' '+slow);
+ const tot=inside(m),n=room(m),f=fuel(m),id=pid(m),slow=M.power?shortOn(id,M.power):'',time=M.hand?Math.ceil((tot-m.t)*M.hand-.01)+' pumps':dur(Math.ceil((tot-m.t)*M.s/(M.power&&!dry(id)?Math.min(1,share[id]??1):1))),wait=tot&&m.on&&(blocked(m)?` Waiting for room for ${gives(m,m.q[0].k).map(g=>low(g[0])).join(' or ')}.`:slow&&' '+slow);
  set($$('summary b'),title(m));set($$('summary span'),!tot?m.pull&&m.on?'waiting for '+(pullWait(m)||'room'):'idle':!m.on?'stopped':tot&&blocked(m)?'waiting for room':slow&&dry(id)?'no power':time+' left');
  set($$('.ft'),(tot?`${takes(m).filter(k=>inside(m,k)).map(k=>inside(m,k)*x+' '+low(k)).concat(extras(m).map(([e,c])=>c*tot+' '+low(e))).join(', ')} (${tot*x} / ${cap(m)*x} full). ${m.on?time+' left.':'Stopped with '+time+' to go.'}`:'Empty.')
   +(wait||(M.power?tot?'':` Uses ${M.power} power per second.`:m.heat?` Fuel inside for ${m.heat} more.`:tot?'':` 1 ${low(f)} ${M.verb.toLowerCase()}s ${perFuel(m.k)} ${M.unit||'item'}${perFuel(m.k)>1?M.unit==='batch'?'es':'s':''}.`))+(M.make[m.sel]==='charcoal'?` 1 wood makes ${gives(m,'wood')[0][2]} charcoal.`:''));
  const nt=$$('.note');nt.hidden=!M.tell||!known.length;if(!nt.hidden){const g=gives(m,m.sel),no=100-g.reduce((a,y)=>a+y[1],0);set(nt,`${x} ${low(m.sel)}${extras(m).map(([e,c])=>` and ${c} ${low(e)} (you have ${fmt(S.have[e])})`).join('')} ${extras(m).length?'make':'gives'}: ${g.map(([k,p,c])=>`${c} ${low(k)}${p<100?` ${p}%`:''}`).join(', ')}${no?`, nothing ${no}%`:''}.`)}
- $$('.fb').style.width=m.t%1*100+'%';$$('.pick').hidden=takes(m).length<2||!known.length;
+ $$('.fb').style.width=m.t%1*100+'%';$$('.bar').hidden=!!M.hand;
+ if(M.hand){const h=$$('.hit'),[bar,b,d]=h.children,no=stuck('bellows');bar.style.width=m.t%1*100+'%';b.style.color=COL.bronze;set(b,'Pump the bellows');set(d,no||`${M.hand} pumps per ingot, ${SWING_ENERGY} energy each`);att(h,'aria-disabled',!!no)}
+ $$('.pick').hidden=takes(m).length<2||!known.length;
  const kf=(M.fuels||[]).filter(k=>S.tot[k]);if(kf.length&&!kf.includes(m.fu))m.fu=kf[0];
  if($$('.fuel')){$$('.fuel').hidden=!f||kf.length<2;e.querySelectorAll('[data-fu]').forEach(b=>att(b,'aria-pressed',b.dataset.fu===m.fu))}
  e.querySelectorAll('button[data-k]').forEach(b=>{b.hidden=!known.includes(b.dataset.k);att(b,'aria-pressed',b.dataset.k===m.sel)});
  for(const c of[1,16,64])att($$(`[data-op="${c}"]`),'aria-disabled',n<1);set($$('[data-op="64"]'),'Full stack'+(n?` (${n*x})`:''));
  const pp=$$('.pipe');pp.hidden=!lv('pipes');if(!pp.hidden){const o=m.pull,pw=pullWait(m),pt=pp.querySelector('.note');set(pp.querySelector('label'),`Pull ${low(m.sel)} from storage (you have ${fmt(S.have[m.sel])})`);
   pt.hidden=$$('[data-op=cancel]').hidden=!o;if(o)set(pt,`Order: ${fmt(o.n)} more ${low(o.k)} to pull.${m.on&&pw?` Waiting for ${pw}.`:''}`)}
- const sb=$$('[data-op=stop]');set(sb,m.on?'Stop':'Start');att(sb,'aria-disabled',!tot&&!m.pull);$$('[data-op=clear]').hidden=m.on||!tot}
+ const sb=$$('[data-op=stop]');set(sb,m.on?'Stop':'Start');att(sb,'aria-disabled',!tot&&!m.pull);sb.hidden=!!M.hand;$$('[data-op=clear]').hidden=m.on&&!M.hand||!tot}
 function drawCut(){const C=S.cut,on=lv('treecutter');$('tc').hidden=!on;if(!on)return;
  set($('tct'),`${!C.on?'Stopped.':!space('wood')?'Paused, no room for more wood.':shortOn('cut',CUT_POWER)||'Cutting.'} ${fmt(C.n)} wood cut.`);$('tcb').style.width=C.t*100+'%';set($('tcs'),C.on?'Stop':'Start')}
 function drawDig(){const D=S.dig,on=lv('autoquarry');$('aq').hidden=!on;if(!on)return;
@@ -608,13 +617,15 @@ function draw(){drawTiers();
  drawMachs(loaded);drawFacs(loaded);drawGen();drawCut();drawDig()}
 
 /* ---------- Input ---------- */
-document.querySelectorAll('.hit[data-a]').forEach(H=>{const a=H.dataset.a,off=()=>held='';
+// Big buttons work on each tap, and keep going while held
+function hold(H){const a=H.dataset.a,off=()=>held='';
  const on=()=>{held=a;swing(a)};
  H.addEventListener('pointerdown',e=>{if(!e.button)on()});
  H.addEventListener('contextmenu',e=>e.preventDefault());
  H.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)on()}});
  H.addEventListener('keyup',off);H.addEventListener('blur',off);
- H.addEventListener('click',e=>{if(!e.detail)swing(a)})}); // screen readers send click only
+ H.addEventListener('click',e=>{if(!e.detail)swing(a)})} // screen readers send click only
+document.querySelectorAll('.hit[data-a]').forEach(hold);
 for(const x of['pointerup','pointercancel','blur'])addEventListener(x,()=>held='');
 $('eat').onclick=e=>{const b=e.target.closest('[data-f]');if(b)eat(b.dataset.f)};$('bc').onclick=farm;
 $('toss').onclick=e=>{const n=e.target.dataset?.tw;if(n&&!$('tw').value)say('Choose an item to throw away first.');else if(n)toss($('tw').value,n==='all'?1/0:+n)};$('un').onclick=untoss;
