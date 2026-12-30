@@ -549,7 +549,8 @@ const num=n=>+n.toFixed(1);
 function drawHit(e,a){const t=S.t[a],b=BLOCKS[t.k],[bar,n,d]=e.children;
  bar.style.width=Math.min(100,(1-t.hp/b.hp)*100)+'%';
  set(n,a==='woods'?(S.axe?'Chop tree':'Punch tree'):a==='hunt'?'Hunt deer':'Mine '+b.n.toLowerCase());n.style.color=COL[b.give];
- const no=stuck(a);att(e,'aria-disabled',!!no);set(d,no||`${a==='woods'&&tired()?'Tired: ':''}${+power(a).toFixed(2)} damage, ${Math.max(0,Math.ceil(t.hp))} / ${b.hp} left${a==='hunt'||tired()?'':`, ${SWING_ENERGY} energy per hit`}`)}
+ const no=stuck(a);att(e,'aria-disabled',!!no);const full=!no&&!space(b.give);d.style.color=full?'#f0a35e':'';
+ set(d,no||full&&`No room for ${RES[b.give].toLowerCase()}. Your ${barrel(b.give)?'barrel':'storage'} is full.`||`${a==='woods'&&tired()?'Tired: ':''}${+power(a).toFixed(2)} damage, ${Math.max(0,Math.ceil(t.hp))} / ${b.hp} left${a==='hunt'||tired()?'':`, ${SWING_ENERGY} energy per hit`}`)}
 function drawWait(e,t,total,c,idle,wait,ready,need){const[bar,n,d]=e.children;bar.style.width=t<0?0:(1-t/total)*100+'%';n.style.color=c;const x=t<0?(need?[idle[0],need]:idle):t>0?wait:ready;set(n,x[0]);set(d,x[1]);att(e,'aria-disabled',t>0||t<0&&!!need)}
 const panel=m=>{const M=kind(m),e=document.createElement('details');e.className='mach';e.id='m-'+m.id;e.dataset.m=m.id;e.dataset.k=m.k;e.open=!m.shut;
  e.innerHTML=`<summary><b></b> <span></span></summary><p class="ft"></p><div class="bar"><i class="fb"></i></div>
