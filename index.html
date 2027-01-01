@@ -70,10 +70,10 @@ let barrelFor='stone', tierFor=''; // picked in the barrel menus
 // An item with a barrel is kept only there. Everything else shares one storage: PACK, plus what each chest adds
 const CHEST_KINDS=[
  {id:'chest',n:'Wooden chest',adds:32,c:{wood:16},see:s=>s.pick>0},
- {id:'bronzechest',n:'Bronze chest',adds:256,c:{wood:16,bronze:4},see:s=>s.pick>0&&s.tot.bronze},
- {id:'ironchest',n:'Iron chest',adds:512,c:{wood:16,ingot:8},see:s=>s.pick>0&&s.tot.ingot},
- {id:'goldchest',n:'Gold chest',adds:1024,c:{wood:16,goldbar:8},see:s=>s.pick>0&&s.tot.goldbar},
- {id:'diamondchest',n:'Diamond chest',adds:2048,c:{wood:16,diamond:4},see:s=>s.pick>0&&s.tot.diamond}];
+ {id:'bronzechest',n:'Bronze chest',adds:64,c:{wood:16,bronze:4},see:s=>s.pick>0&&s.tot.bronze},
+ {id:'ironchest',n:'Iron chest',adds:128,c:{wood:16,ingot:8},see:s=>s.pick>0&&s.tot.ingot},
+ {id:'goldchest',n:'Gold chest',adds:256,c:{wood:16,goldbar:8},see:s=>s.pick>0&&s.tot.goldbar},
+ {id:'diamondchest',n:'Diamond chest',adds:512,c:{wood:16,diamond:4},see:s=>s.pick>0&&s.tot.diamond}];
 const COL={wood:'#dd9a66',stone:'#b9b9b9',sand:'#ead9a0',clay:'#a9c0c9',gravel:'#c9aa9c',flint:'#8fbbe6',grog:'#cf9a80',refclay:'#cfc0a6',searedbrick:'#b3a6b0',bronzeblend:'#d8b083',roastedore:'#d98f78',bloom:'#d6a79c',leather:'#d19a6a',bronze:'#e0a458',coal:'#a79dbb',charcoal:'#bda58f',copper:'#ff8a4c',tin:'#cfe0e6',ore:'#eeb3a2',lead:'#9fb0dc',redstone:'#ff6b6b',gold:'#ffd84a',obsidian:'#b48af0',diamond:'#7df0ea',copperbar:'#ffa877',tinbar:'#e4f0f4',ingot:'#ffffff',brick:'#e58d74',cokebrick:'#d3a98c',coke:'#a5a5b5',blastbrick:'#e0a05c',steel:'#a9cdf5',leadbar:'#b3c1ee',leaddust:'#a3b2dd',goldbar:'#ffe27a',glass:'#cdeef2',coppernugget:'#ffa06a',tinnugget:'#dbe9ee',ironnugget:'#eec3b6',goldnugget:'#ffe066',golddust:'#f0cf5a',copperdust:'#ff9d6b',tindust:'#d5e3e8',irondust:'#e3b3a6',wire:'#ffb48a',coil:'#f59a5c',circuit:'#8fe0a0',livewire:'#ff8f7a',surge:'#f5d76a',casing:'#c3cede',advcasing:'#a9b8ea',crop:'#c9dc7a',fish:'#8ed0e0',meat:'#f09a9a'};
 // from = depth you must have reached before a block appears, by = amount dropped, or [least, most], pick = pickaxe tier needed
 const BLOCKS={
@@ -112,9 +112,9 @@ const CHESTS=[
  {id:'diamond',n:'Diamond',holds:3584,c:{diamond:16}}];
 // Barrel tiers. Each item has one barrel. from = the tier it upgrades, holds = capacity afterwards
 const TIERS=[
- {id:'iron',n:'Iron',from:'barrel',holds:1024,c:{ingot:8}},
- {id:'gold',n:'Gold',from:'iron',holds:2048,c:{goldbar:8}},
- {id:'diamond',n:'Diamond',from:'gold',holds:4096,c:{diamond:4}}];
+ {id:'iron',n:'Iron',from:'barrel',holds:256,c:{ingot:8}},
+ {id:'gold',n:'Gold',from:'iron',holds:512,c:{goldbar:8}},
+ {id:'diamond',n:'Diamond',from:'gold',holds:1024,c:{diamond:4}}];
 const tierId=(t,k)=>t==='barrel'?'barrel-'+k:`barrel-${t}-${k}`;
 const ITEMS=[
  {id:'gravel',g:'Craft',n:'Gravel',d:'Crush 1 stone into 1 gravel with your hammer.',c:{stone:1},see:s=>s.up.hammer,make:1},
@@ -267,14 +267,15 @@ const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;if(!(o.v>=6))o=
  {const x=o.gen||{},ok=(n,m)=>n>0&&n<=m?n:0;r.gen={fuel:Math.floor(ok(x.fuel,1e6)),e:Math.min(GEN_FUEL,ok(x.e,1e6)),on:x.on!==false,fu:x.fu==='charcoal'?'charcoal':'coal',pull:['coal','charcoal'].includes(x.pull?.k)&&x.pull.n>=1&&x.pull.n<=1e9?{k:x.pull.k,n:Math.floor(x.pull.n)}:null};r.power=Math.max(0,r.power)}
  for(const k of['queue','sel','smelt','load'])delete r[k];
  delete r.shut;r.part=o.part&&typeof o.part==='object'?{Craft:o.part.Craft,Upgrades:o.part.Upgrades}:{};r.forge=o.forge>0&&o.forge<1?o.forge:0;
- if(!(o.v>=8))for(const k in RES){const old=o.up||{},n=t=>+old[tierId(t,k)]||0,room=TIERS.reduce((a,t,i)=>a+n(t.id)*(t.holds-(i?TIERS[i-1].holds:512)),512*n('barrel')); // older saves could have several per item, at 512 each
-  let more=room>512;for(const t of TIERS){const id=tierId(t.id,k);if(more)r.up[id]=1;else delete r.up[id];more=more&&room>t.holds}
+ if(!(o.v>=8))for(const k in RES){const old=o.up||{},n=t=>+old[tierId(t,k)]||0,room=TIERS.reduce((a,t,i)=>a+n(t.id)*(t.holds-(i?TIERS[i-1].holds:BARREL)),BARREL*n('barrel')); // older saves could have several per item
+  let more=room>BARREL;for(const t of TIERS){const id=tierId(t.id,k);if(more)r.up[id]=1;else delete r.up[id];more=more&&room>t.holds}
   if(n('barrel')&&r.jobs['barrel-'+k]){delete r.jobs['barrel-'+k];r.have.wood+=6}}
  if(!(o.v>=9)){ // chests are general storage now: give the same amount of room, and refund any being made
   const up=o.up||{},n=id=>+up[id]>0?+up[id]:0,back=(id,c)=>{const j=Math.floor(o.jobs?.[id]?.n);if(j>0&&j<1e6)for(const k in c)r.have[k]+=c[k]*j};let more=0;
   if(o.v>=8){more=64*n('barrel')+256*n('chest');back('barrel',{wood:6});back('chest',{wood:16,ingot:4})}
   else for(const g of OLD_CHESTS){if(n('chest-'+g))more+=CHESTS.reduce((a,t)=>n(t.id+'-'+g)?t.holds:a,256);back('chest-'+g,{wood:16,ingot:4});for(const t of CHESTS)back(t.id+'-'+g,t.c)}
-  delete r.jobs.chest;r.up.ironchest=Math.floor(more/512);r.up.bronzechest=Math.floor(more%512/256);r.up.chest=Math.ceil(more%256/CHEST_KINDS[0].adds)}
+  delete r.jobs.chest;r.up.ironchest=Math.floor(more/512);r.up.bronzechest=Math.floor(more%512/256);r.up.chest=Math.ceil(more%256/128) // the sizes chests had then
+ }
  if(!(o.v>=4)){ // chests used to be bought by number and hold everything: refund them, with wood to get started
   const paid=(id,c,k)=>{let t=0;for(let i=(+o.up?.[id]||0)+(o.jobs?.[id]?1:0);i-->0&&i<20;)t+=Math.ceil(c*k**i);return t};
   r.have.ingot+=paid('crate',12,1.4);r.have.wood+=paid('chest',8,1.5);
