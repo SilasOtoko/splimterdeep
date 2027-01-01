@@ -63,11 +63,11 @@ textarea{display:block;width:100%;height:84px;background:#000;border:1px solid v
 <script>
 {
 /* ---------- Balance: tune everything here ---------- */
-const SWING_MS=250, OFFLINE_CAP=8*3600, SMELT_S=6, CRAFT_S=2, TOOL_S=4, STACK=64, AUTO_S=1, AUTO_WAIT_MS=3000, PACK=128, BARREL=128, SWING_ENERGY=.2, MAX_ENERGY=100, PROP_EVERY=10, PROP_LOGS=2, GEN_RATE=2.5, GEN_FUEL=120, GEN_STORE=1000, SUN_POWER=8, DIG_S=5, DIG_POWER=15, IMBUE=4, CUT_S=8, CUT_POWER=5, DAY_S=600, CROP_S=1800,  FISH_S=[8,16];
+const SWING_MS=250, OFFLINE_CAP=8*3600, SMELT_S=6, CRAFT_S=2, TOOL_S=4, STACK=64, AUTO_S=1, AUTO_WAIT_MS=3000, PACK=128, CHEST_MAX=4, BARREL=128, SWING_ENERGY=.2, MAX_ENERGY=100, PROP_EVERY=10, PROP_LOGS=2, GEN_RATE=2.5, GEN_FUEL=120, GEN_STORE=1000, SUN_POWER=8, DIG_S=5, DIG_POWER=15, IMBUE=4, CUT_S=8, CUT_POWER=5, DAY_S=600, CROP_S=1800,  FISH_S=[8,16];
 // The ids redstone and livewire are shown as Arcanite and Arcanite alloy. They stay as they are so old saves keep working
 const RES={wood:'Wood',stone:'Stone',sand:'Sand',clay:'Clay',gravel:'Gravel',flint:'Flint',grog:'Grog (shattered pottery)',refclay:'Refractory clay',searedbrick:'Seared bricks',coal:'Coal',charcoal:'Charcoal',copper:'Copper ore',tin:'Tin ore',ore:'Iron ore',lead:'Lead ore',redstone:'Arcanite',gold:'Gold ore',obsidian:'Obsidian',diamond:'Diamonds',copperbar:'Copper ingots',tinbar:'Tin ingots',bronzeblend:'Bronze blend',bronze:'Bronze ingots',roastedore:'Roasted iron ore',bloom:'Iron blooms',ingot:'Iron ingots',brick:'Clay bricks',cokebrick:'Coke bricks',coke:'Coal coke',blastbrick:'Blast bricks',steel:'Steel ingots',leadbar:'Lead ingots',leaddust:'Crushed lead',goldbar:'Gold ingots',glass:'Glass',coppernugget:'Copper nuggets',tinnugget:'Tin nuggets',ironnugget:'Iron nuggets',goldnugget:'Gold nuggets',golddust:'Crushed gold',copperdust:'Crushed copper',tindust:'Crushed tin',irondust:'Crushed iron',wire:'Copper wire',coil:'Copper coils',circuit:'Circuits',livewire:'Arcanite alloy',surge:'Surge transformers',casing:'Machine casings',advcasing:'Advanced casings',crop:'Crops',fish:'Fish',meat:'Meat',leather:'Leather'};
 let barrelFor='stone', tierFor=''; // picked in the barrel menus
-// An item with a barrel is kept only there. Everything else shares one storage: PACK, plus what each chest adds
+// An item with a barrel is kept only there. Everything else shares one storage: PACK, plus what each chest adds. You can have CHEST_MAX of each kind (older saves keep any extra)
 const CHEST_KINDS=[
  {id:'chest',n:'Wooden chest',adds:32,c:{wood:16},see:s=>s.pick>0},
  {id:'bronzechest',n:'Bronze chest',adds:64,c:{wood:16,bronze:4},see:s=>s.pick>0&&s.tot.bronze},
@@ -159,7 +159,7 @@ const ITEMS=[
  {id:'efurnace',g:'Machines',n:'Electric furnace',d:'Smelts everything the furnace does, twice as fast and with no fuel, and turns iron ore straight into ingots. Uses 5 power per second.',c:{casing:1,coil:2,circuit:1,brick:8},many:1,see:s=>s.tot.steel},
  {id:'treecutter',g:'Machines',n:'Tree cutter',d:`Cuts 1 wood every ${CUT_S} seconds. Uses ${CUT_POWER} power per second.`,c:{casing:1,coil:2,circuit:2,steel:3},max:1,tool:1,see:s=>s.tot.steel},
  {id:'autoquarry',g:'Machines',n:'Quarry',d:`Digs 1 block every ${DIG_S} seconds at the level you are mining and keeps everything it finds. Uses ${DIG_POWER} power per second, and ${PROP_LOGS} wood for supports every ${PROP_EVERY} blocks.`,c:{casing:4,coil:4,circuit:4,goldbar:4},max:1,tool:1,see:s=>s.tot.steel},
- ...CHEST_KINDS.map(({id,n,adds,c,see})=>({id,g:'Craft',n,d:`Adds ${adds} storage for any item.`,c,see,make:1,store:adds})),
+ ...CHEST_KINDS.map(({id,n,adds,c,see})=>({id,g:'Craft',n,d:`Adds ${adds} storage for any item. You can build up to ${CHEST_MAX}.`,c,see,make:1,store:adds})),
  ...Object.keys(RES).map(k=>({id:'barrel-'+k,g:'Craft',barrel:k,n:'Barrel for '+RES[k].toLowerCase(),d:`Holds ${BARREL} ${RES[k].toLowerCase()} and nothing else, so it leaves your storage free for other items.`,c:{wood:6},max:1,tool:1,see:()=>barrelFor===k})),
  ...Object.keys(RES).flatMap(k=>TIERS.map((t,i)=>({id:tierId(t.id,k),g:'Upgrades',tier:k,n:`${t.n} barrel for ${RES[k].toLowerCase()}`,d:`Upgrades your ${i?TIERS[i-1].n.toLowerCase():'wooden'} barrel to hold ${t.holds} instead of ${i?TIERS[i-1].holds:BARREL}.`,c:t.c,max:1,see:s=>tierFor===k&&lv(tierId(t.id,k))<lv(tierId(t.from,k))}))),
  {id:'pipes',g:'Upgrades',n:'Pipes',d:'Connects your machines and heat generators to your storage. Tell a machine how many items to pull, and it keeps loading itself until they are done.',c:{copperbar:16,ingot:8,circuit:2},max:1,tool:1,see:s=>s.tot.steel},
@@ -303,10 +303,10 @@ const can=(u,n=1)=>Object.entries(cost(u)).every(([k,c])=>S.have[k]>=c*n);
 const options=m=>takes(m).filter(k=>S.tot[k]&&!(k==='refclay'&&lv('smeltery')&&spare('smeltery')&&S.have.refclay<1));
 const CHAIN=['grog','refclay','searedbrick'], made=k=>S.have[k]+(S.jobs[k]?.n||0)+S.m.reduce((a,m)=>a+inside(m,k)+(m.buf[k]||0),0);
 const goalOf=u=>ITEMS.find(x=>x.id===u.only), total=u=>goalOf(u).c[CHAIN.includes(u.id)?'searedbrick':u.id];
-const left=u=>u.only?Math.max(0,total(u)*(1-Math.min(1,busy(goalOf(u))))-(CHAIN.includes(u.id)?CHAIN.slice(CHAIN.indexOf(u.id)).reduce((a,k)=>a+made(k),0):S.have[u.id]+busy(u))):1/0;
+const left=u=>u.store?Math.max(0,CHEST_MAX-lv(u.id)-busy(u)):u.only?Math.max(0,total(u)*(1-Math.min(1,busy(goalOf(u))))-(CHAIN.includes(u.id)?CHAIN.slice(CHAIN.indexOf(u.id)).reduce((a,k)=>a+made(k),0):S.have[u.id]+busy(u))):1/0;
 const busy=u=>S.jobs[u.id]?.n||0, secs=u=>u.make?CRAFT_S:TOOL_S;
 const most=u=>Math.min(left(u),Math.max(0,Math.min(...Object.entries(cost(u)).map(([k,c])=>Math.floor(S.have[k]/c)))));
-const owned=u=>u.pick?S.pick>=u.pick:u.axe?S.axe>=u.axe:u.max?lv(u.id)>=u.max&&(!MACH[u.id]||spare(u.id)):false;
+const owned=u=>u.store?lv(u.id)>=CHEST_MAX:u.pick?S.pick>=u.pick:u.axe?S.axe>=u.axe:u.max?lv(u.id)>=u.max&&(!MACH[u.id]||spare(u.id)):false;
 // Things handed back to you may go over the limit, so nothing is lost
 // A gold barrel also counts as iron, so the tiers add up
 const barrel=k=>TIERS.reduce((a,t,i)=>a+lv(tierId(t.id,k))*(t.holds-(i?TIERS[i-1].holds:BARREL)),BARREL*lv('barrel-'+k));
@@ -480,6 +480,7 @@ const listed=out=>Object.entries(out).map(([k,n])=>fmt(n)+' '+RES[k].toLowerCase
 function clearFac(f){if(f.on)return;const out={};for(const m of crew(f))unload(m,out);say(Object.keys(out).length?`Took out ${listed(out)}. Any fuel stays inside.`:'There was nothing to take out.');save();draw()}
 function clear(m){if(m.on&&!kind(m).hand||!m.q.length)return;const out=unload(m);m.on=true;say(`Removed ${listed(out)}.${kind(m).fuels?' The fuel stays inside.':''}`);save();draw()}
 function buy(u,n=1){if(owned(u)||!u.make&&busy(u))return;
+ if(u.store&&!left(u)){say(`You can only build ${CHEST_MAX} of each chest.`);return}
  if(n<1||!can(u,n)){say('You need more materials for that.');return}
  for(const[k,c]of Object.entries(cost(u)))S.have[k]-=c*n;
  const j=S.jobs[u.id]||={n:0,t:0};j.n+=n;save();draw()}
@@ -536,7 +537,7 @@ $('res').innerHTML=LIST.map(k=>`<li id="r-${k}" hidden><span style="color:${COL[
 $('aub').innerHTML=[['','Off'],...Object.entries(AUTO).map(([k,A])=>[k,A.n])].map(([k,n])=>`<button data-au="${k}">${n}</button>`).join('');
 $('lvs').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}">${l.from}–${l.to} m</button>`).join('');
 $('tabs').innerHTML=TABS.map(g=>`<button role="tab" id="t-${g}" data-t="${g}" aria-controls="${g}"></button>`).join('');
-const card=u=>`<div id="u-${u.id}" hidden>${u.make?`<div class="buy mk">`:`<button class="buy" data-u="${u.id}" data-n="1">`}<b id="n-${u.id}"></b><span>${u.d}</span>${Object.keys(u.c).map(k=>`<em data-k="${k}"></em>`).join('')}${u.make?`<span class="can"></span><div class="many"><button data-u="${u.id}" data-n="1" aria-describedby="n-${u.id}">Craft 1</button><button data-u="${u.id}" data-n="16" aria-describedby="n-${u.id}">Craft 16</button><button data-u="${u.id}" data-n="64" aria-describedby="n-${u.id}">${u.store?'Craft 64':'Full stack'}</button><button data-u="${u.id}" data-n="stop" aria-describedby="n-${u.id}">Stop</button></div></div>`:'</button>'}</div>`;
+const card=u=>`<div id="u-${u.id}" hidden>${u.make?`<div class="buy mk">`:`<button class="buy" data-u="${u.id}" data-n="1">`}<b id="n-${u.id}"></b><span>${u.d}</span>${Object.keys(u.c).map(k=>`<em data-k="${k}"></em>`).join('')}${u.make?`<span class="can"></span><div class="many"><button data-u="${u.id}" data-n="1" aria-describedby="n-${u.id}">Craft 1</button>${u.store?`<button data-u="${u.id}" data-n="${CHEST_MAX}" aria-describedby="n-${u.id}">Craft ${CHEST_MAX}</button>`:`<button data-u="${u.id}" data-n="16" aria-describedby="n-${u.id}">Craft 16</button><button data-u="${u.id}" data-n="64" aria-describedby="n-${u.id}">Full stack</button>`}<button data-u="${u.id}" data-n="stop" aria-describedby="n-${u.id}">Stop</button></div></div>`:'</button>'}</div>`;
 // Craft and Upgrades are split into smaller tabs
 const PARTS={Craft:['Items','Structures','Storage'],Upgrades:['Tools','Storage']};
 const partOf=u=>u.g==='Upgrades'?u.tier?'Storage':'Tools':u.store||u.barrel?'Storage':MACH[u.id]?'Structures':'Items';
@@ -667,10 +668,11 @@ function draw(){drawTiers();drawStage();drawToast();
  const vis={Settings:1,Craft:1,Upgrades:LIST.some(k=>lv('barrel-'+k)),Processing:Object.keys(MACH).some(lv),Factories:lv('pipes')},n={},any={};
  for(const u of ITEMS){const e=$('u-'+u.id),done=owned(u),show=!!u.see(S)&&!((u.pick||u.axe||u.tool)&&done)&&!(u.only&&(lv(u.only)&&spare(u.only)||!left(u)&&!busy(u)));e.hidden=!show;if(!show)continue;
   vis[u.g]=any[u.g]=1;if(!done&&!u.make&&!busy(u)&&can(u)){n[u.g]=(n[u.g]||0)+1;if(PARTS[u.g]){const k=u.g+'-'+partOf(u);n[k]=(n[k]||0)+1}}
-  const l=lv(u.id),c=cost(u);if(!busy(u))set(e.querySelector('b'),u.n+((u.many||u.store)&&l?` (${l} built${done?', max':''})`:u.k&&l?` (level ${l}${done?', max':''})`:''));
+  const l=lv(u.id),c=cost(u);if(!busy(u))set(e.querySelector('b'),u.n+(u.store?l>CHEST_MAX?` (${l} built, max)`:` (${l} of ${CHEST_MAX} built)`:u.many&&l?` (${l} built)`:u.k&&l?` (level ${l}${done?', max':''})`:''));
   e.querySelectorAll('em').forEach(x=>{const k=x.dataset.k;x.hidden=done;x.className=S.have[k]>=c[k]?'':'no';set(x,`${fmt(S.have[k])} / ${fmt(c[k])} ${RES[k].toLowerCase()}`)});
   const w=busy(u),sec=w?Math.ceil((w-S.jobs[u.id].t)*secs(u)):0;e.querySelector('.buy').style.setProperty('--p',w?S.jobs[u.id].t*100+'%':'0%');
   e.querySelectorAll('button').forEach(x=>{const d=x.dataset.n,m=u.make?most(u):can(u)&&!w?1:0;att(x,'aria-disabled',d==='stop'?!w:done||m<1);});if(u.make)set(e.querySelector('.can'),`${u.only?`You have ${fmt(Math.max(0,total(u)-left(u)-busy(u)))} of the ${total(u)} you need. `:''}Enough to make ${fmt(most(u)*u.make)}`)
+  if(u.store){const end=done&&!w;e.querySelector('.many').hidden=end;if(end)set(e.querySelector('.can'),'You have built all you can.')}
   if(w)set(e.querySelector('b'),u.n+(u.make?` (${w} to go, ${!u.store&&space(u.id)<u.make?'waiting for room':dur(sec)})`:` (${sec} s left)`))}
  if(!vis[S.tab])S.tab='Craft';
  for(const g in PARTS){const id=k=>g+'-'+k,got=PARTS[g].filter(k=>$('p2-'+id(k)).querySelector(':scope>.grid>div:not([hidden]),:scope>section:not([hidden])')),on=part[g]=got.includes(S.part[g])?S.part[g]:got[0];$(g).querySelector('.parts').hidden=got.length<2;
