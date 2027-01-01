@@ -63,13 +63,13 @@ textarea{display:block;width:100%;height:84px;background:#000;border:1px solid v
 <script>
 {
 /* ---------- Balance: tune everything here ---------- */
-const SWING_MS=250, OFFLINE_CAP=8*3600, SMELT_S=6, CRAFT_S=2, TOOL_S=4, STACK=64, AUTO_S=1, AUTO_WAIT_MS=3000, PACK=128, BARREL=512, SWING_ENERGY=.2, MAX_ENERGY=100, PROP_EVERY=10, PROP_LOGS=2, GEN_RATE=2.5, GEN_FUEL=120, GEN_STORE=1000, SUN_POWER=8, DIG_S=5, DIG_POWER=15, IMBUE=4, CUT_S=8, CUT_POWER=5, DAY_S=600, CROP_S=1800,  FISH_S=[8,16];
+const SWING_MS=250, OFFLINE_CAP=8*3600, SMELT_S=6, CRAFT_S=2, TOOL_S=4, STACK=64, AUTO_S=1, AUTO_WAIT_MS=3000, PACK=128, BARREL=128, SWING_ENERGY=.2, MAX_ENERGY=100, PROP_EVERY=10, PROP_LOGS=2, GEN_RATE=2.5, GEN_FUEL=120, GEN_STORE=1000, SUN_POWER=8, DIG_S=5, DIG_POWER=15, IMBUE=4, CUT_S=8, CUT_POWER=5, DAY_S=600, CROP_S=1800,  FISH_S=[8,16];
 // The ids redstone and livewire are shown as Arcanite and Arcanite alloy. They stay as they are so old saves keep working
 const RES={wood:'Wood',stone:'Stone',sand:'Sand',clay:'Clay',gravel:'Gravel',flint:'Flint',grog:'Grog (shattered pottery)',refclay:'Refractory clay',searedbrick:'Seared bricks',coal:'Coal',charcoal:'Charcoal',copper:'Copper ore',tin:'Tin ore',ore:'Iron ore',lead:'Lead ore',redstone:'Arcanite',gold:'Gold ore',obsidian:'Obsidian',diamond:'Diamonds',copperbar:'Copper ingots',tinbar:'Tin ingots',bronzeblend:'Bronze blend',bronze:'Bronze ingots',roastedore:'Roasted iron ore',bloom:'Iron blooms',ingot:'Iron ingots',brick:'Clay bricks',cokebrick:'Coke bricks',coke:'Coal coke',blastbrick:'Blast bricks',steel:'Steel ingots',leadbar:'Lead ingots',leaddust:'Crushed lead',goldbar:'Gold ingots',glass:'Glass',coppernugget:'Copper nuggets',tinnugget:'Tin nuggets',ironnugget:'Iron nuggets',goldnugget:'Gold nuggets',golddust:'Crushed gold',copperdust:'Crushed copper',tindust:'Crushed tin',irondust:'Crushed iron',wire:'Copper wire',coil:'Copper coils',circuit:'Circuits',livewire:'Arcanite alloy',surge:'Surge transformers',casing:'Machine casings',advcasing:'Advanced casings',crop:'Crops',fish:'Fish',meat:'Meat',leather:'Leather'};
 let barrelFor='stone', tierFor=''; // picked in the barrel menus
 // An item with a barrel is kept only there. Everything else shares one storage: PACK, plus what each chest adds
 const CHEST_KINDS=[
- {id:'chest',n:'Wooden chest',adds:128,c:{wood:16},see:s=>s.pick>0},
+ {id:'chest',n:'Wooden chest',adds:32,c:{wood:16},see:s=>s.pick>0},
  {id:'bronzechest',n:'Bronze chest',adds:256,c:{wood:16,bronze:4},see:s=>s.pick>0&&s.tot.bronze},
  {id:'ironchest',n:'Iron chest',adds:512,c:{wood:16,ingot:8},see:s=>s.pick>0&&s.tot.ingot},
  {id:'goldchest',n:'Gold chest',adds:1024,c:{wood:16,goldbar:8},see:s=>s.pick>0&&s.tot.goldbar},
@@ -267,14 +267,14 @@ const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;if(!(o.v>=6))o=
  {const x=o.gen||{},ok=(n,m)=>n>0&&n<=m?n:0;r.gen={fuel:Math.floor(ok(x.fuel,1e6)),e:Math.min(GEN_FUEL,ok(x.e,1e6)),on:x.on!==false,fu:x.fu==='charcoal'?'charcoal':'coal',pull:['coal','charcoal'].includes(x.pull?.k)&&x.pull.n>=1&&x.pull.n<=1e9?{k:x.pull.k,n:Math.floor(x.pull.n)}:null};r.power=Math.max(0,r.power)}
  for(const k of['queue','sel','smelt','load'])delete r[k];
  delete r.shut;r.part=o.part&&typeof o.part==='object'?{Craft:o.part.Craft,Upgrades:o.part.Upgrades}:{};r.forge=o.forge>0&&o.forge<1?o.forge:0;
- if(!(o.v>=8))for(const k in RES){const old=o.up||{},n=t=>+old[tierId(t,k)]||0,room=TIERS.reduce((a,t,i)=>a+n(t.id)*(t.holds-(i?TIERS[i-1].holds:BARREL)),BARREL*n('barrel')); // older saves could have several per item
-  let more=room>BARREL;for(const t of TIERS){const id=tierId(t.id,k);if(more)r.up[id]=1;else delete r.up[id];more=more&&room>t.holds}
+ if(!(o.v>=8))for(const k in RES){const old=o.up||{},n=t=>+old[tierId(t,k)]||0,room=TIERS.reduce((a,t,i)=>a+n(t.id)*(t.holds-(i?TIERS[i-1].holds:512)),512*n('barrel')); // older saves could have several per item, at 512 each
+  let more=room>512;for(const t of TIERS){const id=tierId(t.id,k);if(more)r.up[id]=1;else delete r.up[id];more=more&&room>t.holds}
   if(n('barrel')&&r.jobs['barrel-'+k]){delete r.jobs['barrel-'+k];r.have.wood+=6}}
  if(!(o.v>=9)){ // chests are general storage now: give the same amount of room, and refund any being made
   const up=o.up||{},n=id=>+up[id]>0?+up[id]:0,back=(id,c)=>{const j=Math.floor(o.jobs?.[id]?.n);if(j>0&&j<1e6)for(const k in c)r.have[k]+=c[k]*j};let more=0;
   if(o.v>=8){more=64*n('barrel')+256*n('chest');back('barrel',{wood:6});back('chest',{wood:16,ingot:4})}
   else for(const g of OLD_CHESTS){if(n('chest-'+g))more+=CHESTS.reduce((a,t)=>n(t.id+'-'+g)?t.holds:a,256);back('chest-'+g,{wood:16,ingot:4});for(const t of CHESTS)back(t.id+'-'+g,t.c)}
-  delete r.jobs.chest;r.up.ironchest=Math.floor(more/512);r.up.bronzechest=Math.floor(more%512/256);r.up.chest=Math.ceil(more%256/128)}
+  delete r.jobs.chest;r.up.ironchest=Math.floor(more/512);r.up.bronzechest=Math.floor(more%512/256);r.up.chest=Math.ceil(more%256/CHEST_KINDS[0].adds)}
  if(!(o.v>=4)){ // chests used to be bought by number and hold everything: refund them, with wood to get started
   const paid=(id,c,k)=>{let t=0;for(let i=(+o.up?.[id]||0)+(o.jobs?.[id]?1:0);i-->0&&i<20;)t+=Math.ceil(c*k**i);return t};
   r.have.ingot+=paid('crate',12,1.4);r.have.wood+=paid('chest',8,1.5);

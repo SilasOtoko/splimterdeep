@@ -23,7 +23,7 @@ Open `index.html` in a browser. There is no build step and nothing to install.
 - **Underground:** each pickaxe breaks new ores and digs deeper: wood 50 m, stone 200 m, iron 500 m, steel 800 m, diamond 1400 m. Tunnels need wood supports every 10 blocks. Each pickaxe opens a depth level with its own mix of ores (`LEVELS` in the code), and you choose which level to mine.
 - **Processing:** furnace, coke oven and blast furnace for ingots, coal coke and steel, then crushers, electric furnaces and mechanical presses. Advanced crushers also get nuggets, flint, arcanite and dusts from plain stone, gravel and sand.
 - **Machines:** wire, coils, circuits and casings, powered by heat generators, wind turbines and solar panels. They run a quarry and a tree cutter.
-- **Storage:** a small shared backpack, cheap barrels that each hold a lot of one item and upgrade to iron, gold and diamond, and chests, upgraded through the same tiers, that hold a mix from one group of items (`GROUPS` in the code).
+- **Storage:** a small shared storage, wooden to diamond chests that each add room for any item, and cheap barrels that hold one item each and upgrade to iron, gold and diamond.
 
 Machines, crafting, fishing and crops keep going while the game is closed, for up to 8 hours.
 
