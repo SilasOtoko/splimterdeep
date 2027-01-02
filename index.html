@@ -26,7 +26,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:bas
 .note{font-size:13px;color:var(--dim);margin-top:8px}
 .mach summary{cursor:pointer;line-height:32px}.mach summary span{color:var(--dim)}details.mach:not([open]){padding-block:4px}.mach{margin-top:12px;border:1px solid var(--line);border-radius:4px;padding:10px 12px 12px}
 .bar{height:8px;background:#333;margin:6px 0 10px}.fb{display:block;height:100%;background:#f58f5c}
-.pick{flex-wrap:wrap}.pick button{padding:6px 9px;flex:1 0 auto!important}#gen,#tc,#aq{margin-bottom:8px}#rn+h2{margin-top:14px}.mach .bar+h2{margin-top:14px}.fuel{display:flex;align-items:center;gap:12px;margin-top:8px}.fuel .many{flex:1;margin:0}.pick button{border-color:var(--line)}.pick [aria-pressed=true]{background:var(--ink);color:#111}.lab{margin-top:10px;font-size:14px}#eb{display:block;height:100%;background:#e8c64a}#en{margin-bottom:16px}#eat button{border-color:var(--line);line-height:1.3;font-size:14px;padding:5px;flex:1 1 0}#food{margin-top:16px}.task{display:flex;gap:8px}#hh+.task,.task+.task{margin-top:8px}.task .hit{flex:1}.ab{flex:0 0 72px}.ab[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}#au{margin-bottom:16px}#aut{margin-top:6px}.line{list-style:none;margin:10px 0 0;padding:0}.line li{border-top:1px solid #303030;padding:8px 0 0}.line p{font-size:14px;color:#d2d2d2}.line .bar{margin:6px 0 8px;height:5px}.line .many{margin:0 0 8px}.line .many button{border-color:var(--line)}.set{margin-top:8px}.set>summary{font-size:14px;line-height:44px;color:inherit}.pull select{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:4px;padding:6px 10px}.set>button{width:100%;margin-top:12px}.pipe{margin-top:10px;font-size:14px}.pull{display:flex;gap:6px;margin-top:4px}.pull input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;color:inherit;background:#000;border:1px solid var(--line);border-radius:4px;padding:6px 10px}.pipe>button{margin-top:6px;width:100%}#lvs{margin:0 0 10px}#pt,#lim{margin:0 0 8px}
+.pick{flex-wrap:wrap}.pick button{padding:6px 9px;flex:1 0 auto!important}#gen,#tc,#aq{margin-bottom:8px}#rn+h2{margin-top:14px}.mach .bar+h2{margin-top:14px}.fuel{display:flex;align-items:center;gap:12px;margin-top:8px}.fuel .many{flex:1;margin:0}.pick button{border-color:var(--line)}.pick [aria-pressed=true]{background:var(--ink);color:#111}#eb{display:block;height:100%;background:#e8c64a}#en{margin-bottom:16px}#eat button{border-color:var(--line);line-height:1.3;font-size:14px;padding:5px;flex:1 1 0}#food{margin-top:16px}.task{display:flex;gap:8px}#hh+.task,.task+.task{margin-top:8px}.task .hit{flex:1}.ab{flex:0 0 72px}.ab[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}#au{margin-bottom:16px}#aut{margin-top:6px}.line{list-style:none;margin:10px 0 0;padding:0}.line li{border-top:1px solid #303030;padding:8px 0 0}.line p{font-size:14px;color:#d2d2d2}.line .bar{margin:6px 0 8px;height:5px}.line .many{margin:0 0 8px}.line .many button{border-color:var(--line)}.set{margin-top:8px}.set>summary{font-size:14px;line-height:44px;color:inherit}.pull select{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:4px;padding:6px 10px}.set>button{width:100%;margin-top:12px}.pipe{margin-top:10px;font-size:14px}.pull{display:flex;gap:6px;margin-top:4px}.pull input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;color:inherit;background:#000;border:1px solid var(--line);border-radius:4px;padding:6px 10px}.pipe>button{margin-top:6px;width:100%}#lvs{margin:0 0 10px}#pt,#lim{margin:0 0 8px}
 #tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px;margin:20px 0 12px}
 #tabs button{flex:1 0 auto;padding:6px;font-size:13px}#tabs [aria-selected=true],.parts [aria-selected=true],#areas [aria-selected=true]{background:var(--ink);color:#111;border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
@@ -260,8 +260,8 @@ const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;if(!(o.v>=6))o=
   return{buf,pull:y&&Object.hasOwn(mk,y.k)&&y.n>=1&&y.n<=1e9?{k:y.k,n:Math.floor(y.n)}:null,id:x.id||nid++,k:x.k,q,heat:h>0&&h<1e6?Math.floor(h):0,on:x.on!==false||!q.length,shut:x.shut===true,fu:M.fuels?.includes(x.fu)?x.fu:M.fuels?.[0]||'',sel:Object.hasOwn(mk,x.sel)?x.sel:Object.keys(mk)[0],t:q.length&&x.t>=0&&x.t<1?x.t:0}});
  // fac = factories, each an ordered list of machine ids. A machine can only be in one
  {const used=new Set();let fid=1;r.fac=(Array.isArray(o.fac)?o.fac:[]).filter(x=>x&&Array.isArray(x.ms)).slice(0,99).map(x=>{const ms=x.ms.filter(i=>r.m.some(m=>m.id===i&&!MACH[m.k].hand)&&!used.has(i)&&used.add(i));
-   return{id:fid++,n:String(x.n||'').trim().slice(0,24)||'Factory '+(fid-1),ms,at:ms.includes(x.at)?x.at:0,on:x.on!==false,shut:x.shut===true}});r.fid=Math.max(fid,Number.isInteger(o.fid)&&o.fid<1e9?o.fid:1);
-  for(const x of r.fac)for(const i of x.ms)r.m.find(m=>m.id===i).on=x.on;
+   return{id:fid++,n:String(x.n||'').trim().slice(0,24)||'Factory '+(fid-1),ms,sel:Object.hasOwn(RES,x.sel)?x.sel:'',on:x.on!==false,shut:x.shut===true}});r.fid=Math.max(fid,Number.isInteger(o.fid)&&o.fid<1e9?o.fid:1);
+  for(const x of r.fac){let had=false;for(const i of x.ms){const m=r.m.find(m=>m.id===i);m.on=x.on;if(had)m.pull=null;had||=!!m.pull;if(m.pull&&!x.sel)x.sel=m.pull.k}} // one order per factory
   for(const m of r.m)if(!used.has(m.id)){if(MACH[m.k].hand)m.on=true;for(const k in m.buf)r.have[k]+=m.buf[k];m.buf={}}}
  r.nid=nid;for(const k in MACH){const n=r.m.filter(m=>m.k===k).length;if(n)r.up[k]=n;else delete r.up[k]}
  {const x=o.dig||{},ok=(n,m)=>n>0&&n<=m?n:0;r.dig={on:x.on!==false,t:ok(x.t,1),left:Math.floor(ok(x.left,PROP_EVERY)),n:Math.floor(ok(x.n,1e12))};const y=o.cut||{};r.cut={on:y.on!==false,t:ok(y.t,1),n:Math.floor(ok(y.n,1e12))}}
@@ -405,7 +405,10 @@ const takes=m=>[...Object.keys(kind(m).make),...Object.keys(kind(m).rand||{})]; 
 const gives=(m,k)=>kind(m).make[k]?[[kind(m).make[k],100,kind(m).amt?.[k]??kind(m).out??1]]:kind(m).rand[k];
 // Factories: what a machine makes goes to the next machine in line that can use it, and to storage if none can. m.buf = items passed to it and not loaded yet
 const facOf=m=>S.fac.find(f=>f.ms.includes(m.id)), crew=f=>f.ms.map(i=>S.m.find(m=>m.id===i)), free=()=>S.m.filter(m=>!facOf(m));
-const chosen=f=>crew(f).find(m=>m.id===f.at)||crew(f)[0]; // the machine its item buttons and orders are for
+// A factory has one order. Its item goes to the first machine in line that can use it, and that machine holds the order
+const entry=(f,k)=>crew(f).find(m=>takes(m).includes(k)), ordered=f=>crew(f).find(m=>m.pull);
+const wanted=f=>{const all=new Set(crew(f).flatMap(options));return LIST.filter(k=>all.has(k))}; // everything it could be given
+function pullFac(f,v){const m=entry(f,f.sel);if(!m)return;m.sel=f.sel;const was=ordered(f);if(was&&+v>=needs(m))was.pull=null;order(m,v)}
 const linkable=()=>free().filter(m=>!kind(m).hand); // a factory runs by itself, so it can't use a machine worked by hand
 const spare=k=>free().some(m=>m.k===k); // one-time machines can be built again once every one of them is in a factory
 const nextFor=(m,o)=>{const f=facOf(m);return f&&crew(f).slice(f.ms.indexOf(m.id)+1).find(x=>takes(x).includes(o))};
@@ -420,13 +423,13 @@ function feed(m){if(!m.on||!facOf(m))return;const F=kind(m).fuels;if(F&&S.have[m
 const lacks=m=>{const f=fuel(m),x=extras(m).find(([e,c])=>S.have[e]<c);return x?x[0]:f&&m.heat<1&&S.have[f]<1?f:''}; // the fuel or extra item it has run out of
 const starved=m=>!m.q.length&&Object.values(m.buf).some(n=>n>=needs(m))&&!!lacks(m); // has work but can't start it
 function setFac(f,on){f.on=on;for(const m of crew(f))m.on=on}
-function newFac(n){const id=S.fid++;S.fac.push({id,n:n.trim().slice(0,24)||'Factory '+id,ms:[],at:0,on:true,shut:false});say(`${S.fac.at(-1).n} made. Add some machines to it.`);save();draw();return id}
+function newFac(n){const id=S.fid++;S.fac.push({id,n:n.trim().slice(0,24)||'Factory '+id,ms:[],sel:'',on:true,shut:false});say(`${S.fac.at(-1).n} made. Add some machines to it.`);save();draw();return id}
 function join(f,m){if(!m||facOf(m)||kind(m).hand)return;m.pull=null;m.on=f.on;f.ms.push(m.id);say(`${title(m)} is now in ${f.n}.`);save();draw()}
 function leave(f,m){f.ms=f.ms.filter(i=>i!==m.id);m.pull=null;m.on=true;for(const k in m.buf)S.have[k]+=m.buf[k];m.buf={}}
-function moveUp(f,m){const i=f.ms.indexOf(m.id);if(i<1)return;[f.ms[i-1],f.ms[i]]=[f.ms[i],f.ms[i-1]];save();draw()}
+function moveUp(f,m){const i=f.ms.indexOf(m.id);if(i<1)return;[f.ms[i-1],f.ms[i]]=[f.ms[i],f.ms[i-1]];const was=ordered(f),o=was?.pull;if(o){was.pull=null;entry(f,o.k).pull=o}save();draw()}
 function closeFac(f){for(const m of crew(f))leave(f,m);S.fac=S.fac.filter(x=>x!==f);say(`${f.n} is gone. Its machines are free again.`);save();draw()}
-// Follows items down the line: what reaches each machine, and what ends up in storage. It starts from every order, or from the chosen item if there are none
-function route(f){const ms=crew(f),at=ms.map(()=>new Set()),out=new Set(),o=ms.filter(m=>m.pull);if(o.length)for(const m of o)at[ms.indexOf(m)].add(m.pull.k);else if(ms[0])at[ms.indexOf(chosen(f))].add(chosen(f).sel);
+// Follows item k down the line: what reaches each machine, and what ends up in storage
+function route(f,k){const ms=crew(f),at=ms.map(()=>new Set()),out=new Set(),m=entry(f,k);if(m)at[ms.indexOf(m)].add(k);
  ms.forEach((m,i)=>{for(const x of at[i])if(takes(m).includes(x))for(const[o]of gives(m,x)){const d=nextFor(m,o);d?at[ms.indexOf(d)].add(o):out.add(o)}});return{at,out}}
 function addMach(k){const M=MACH[k],order=Object.keys(MACH);S.m.push({id:S.nid++,k,q:[],buf:{},pull:null,heat:0,on:true,shut:false,fu:M.fuels?.[0]||'',sel:Object.keys(M.make)[0],t:0});
  S.m.sort((a,b)=>order.indexOf(a.k)-order.indexOf(b.k)||a.id-b.id)}
@@ -472,7 +475,7 @@ function put(m,k,n,from=S.have){const f=fuel(m);if(f){const u=burn(m,n);S.have[f
 function pull(m){const o=m.pull;if(!o||!m.on)return;const n=Math.min(Math.floor(o.n/needs(m)),room(m,o.k));if(n<1)return;put(m,o.k,n);o.n-=n*needs(m);if(o.n<needs(m))m.pull=null}
 const pullWait=m=>{const o=m.pull,f=fuel(m);return !o?'':S.have[o.k]<needs(m)?RES[o.k].toLowerCase():extras(m).some(([e,c])=>S.have[e]<c)?RES[extras(m).find(([e,c])=>S.have[e]<c)[0]].toLowerCase():f&&m.heat<1&&S.have[f]<(f===o.k?2:1)?RES[f].toLowerCase():''}; // what an order is waiting for
 function order(m,v){const x=needs(m),n=Math.floor(+v/x)*x;if(!(n>=1&&n<=1e9)){say(x>1&&+v>0?`Enter at least ${x}.`:'Enter how many items to pull.');return}
- m.pull={k:m.sel,n};const f=facOf(m);if(f)setFac(f,true);m.on=true;say(`${title(m)} will pull ${fmt(n)} ${RES[m.sel].toLowerCase()}.`);pull(m);save();draw()}
+ m.pull={k:m.sel,n};const f=facOf(m);if(f)setFac(f,true);m.on=true;say(`${f?f.n:title(m)} will pull ${fmt(n)} ${RES[m.sel].toLowerCase()}.`);pull(m);save();draw()}
 function load(m,n){const k=m.sel,f=fuel(m);n=Math.min(n,room(m));
  if(n<1){say(inside(m)>=cap(m)?`${title(m)} is full.`:`You need ${needs(m)>1?needs(m)+' ':f===k?'more ':''}${[RES[k],...extras(m).map(([e])=>RES[e]),...f&&f!==k?[RES[f]]:[]].join(', ').replace(/, ([^,]*)$/,' and $1').toLowerCase()} for that.`);return}
  put(m,k,n);save();draw()}
@@ -578,27 +581,26 @@ function state(m){const x=needs(m),low=k=>RES[k].toLowerCase(),n=inside(m)*x+Obj
  return `${t}. ${n?fmt(n)+' inside.':''}`}
 const facPanel=f=>{const e=document.createElement('details');e.className='mach';e.id='f-'+f.id;e.dataset.fc=f.id;e.open=!f.shut;
  e.innerHTML=`<summary><b></b> <span></span></summary><p class="fr"></p><ol class="line"></ol>
-<div class="run"><p class="lab" id="fw-${f.id}">Load which machine?</p><div class="many pick who" role="group" aria-labelledby="fw-${f.id}"></div><div class="many pick what" role="group" aria-label="What to put in"></div><div class="pipe"><label for="fn-${f.id}"></label><div class="pull"><input type="number" inputmode="numeric" min="1" id="fn-${f.id}"><button data-fo="fill">All</button><button data-fo="pull">Pull</button></div><p class="note" hidden></p><button data-fo="cancel" hidden>Cancel this order</button></div>
+<div class="run"><label for="fk-${f.id}">Item to process</label><div class="pull"><select id="fk-${f.id}"></select></div><div class="pipe"><label for="fn-${f.id}"></label><div class="pull"><input type="number" inputmode="numeric" min="1" id="fn-${f.id}"><button data-fo="fill">All</button><button data-fo="pull">Pull</button></div><p class="note" hidden></p><button data-fo="cancel" hidden>Cancel this order</button></div>
 <div class="many"><button data-fo="stop"></button><button data-fo="clear">Take everything out</button></div></div>
 <details class="set"><summary>Set up</summary><label for="fa-${f.id}">Add a machine</label><div class="pull"><select id="fa-${f.id}"></select><button data-fo="add">Add</button></div><p class="note nofree" hidden>All your machines are in use. Craft another to add it here.</p><div class="pipe"><label for="fr-${f.id}">Name</label><div class="pull"><input id="fr-${f.id}" maxlength="24" autocomplete="off"><button data-fo="name">Rename</button></div></div><button data-fo="close">Take this factory apart</button></details>`;
  e.querySelector('.set').open=!f.ms.length;e.querySelector('#fr-'+f.id).value=f.n;e.ontoggle=ev=>{if(ev.target!==e)return;const x=S.fac.find(x=>x.id===f.id);if(x)x.shut=!e.open};return e};
 function drawFacs(fresh){const L=$('fl'),key=S.fac.map(f=>f.id).join();if(fresh)L.textContent='';
  if(L.dataset.o!==key||fresh){L.dataset.o=key;const have=new Map([...L.children].map(e=>[+e.dataset.fc,e]));L.replaceChildren(...S.fac.map(f=>have.get(f.id)||facPanel(f)))}
  S.fac.forEach(drawFac)}
-function drawFac(f){const e=$('f-'+f.id),$$=q=>e.querySelector(q),ms=crew(f),a=chosen(f),low=k=>RES[k].toLowerCase(),ol=$$('.line'),key=f.ms.join()+'|'+S.m.length;
- if(ol.dataset.o!==key){ol.dataset.o=key;ol.innerHTML=ms.map((m,i)=>`<li data-m="${m.id}"><b>${i+1}. ${title(m)}</b><p class="does"></p><p class="st"></p><div class="bar"><i class="fb"></i></div><div class="many" hidden>${i?`<button data-fo="up" aria-label="Move ${title(m)} up">Move up</button>`:''}<button data-fo="out" aria-label="Remove ${title(m)} from the factory">Remove</button></div></li>`).join('');
-  $$('.who').innerHTML=ms.map(m=>`<button data-w="${m.id}">${title(m)}</button>`).join('')}
- const P=$$('.what');if(a&&P.dataset.o!==a.id+a.k){P.dataset.o=a.id+a.k;P.innerHTML=takes(a).map(k=>`<button data-k="${k}">${RES[k].replace(/ (ore|logs)/,'')}</button>`).join('')}
+function drawFac(f){const e=$('f-'+f.id),$$=q=>e.querySelector(q),ms=crew(f),low=k=>RES[k].toLowerCase(),ol=$$('.line'),key=f.ms.join()+'|'+S.m.length;
+ if(ol.dataset.o!==key){ol.dataset.o=key;ol.innerHTML=ms.map((m,i)=>`<li data-m="${m.id}"><b>${i+1}. ${title(m)}</b><p class="does"></p><p class="st"></p><div class="bar"><i class="fb"></i></div><div class="many" hidden>${i?`<button data-fo="up" aria-label="Move ${title(m)} up">Move up</button>`:''}<button data-fo="out" aria-label="Remove ${title(m)} from the factory">Remove</button></div></li>`).join('')}
  const fk=linkable().map(m=>m.id+title(m)).join(),sel=$$('.set select');if(sel.dataset.o!==fk){const v=sel.value;sel.dataset.o=fk;sel.innerHTML=linkable().map(m=>`<option value="${m.id}">${title(m)}</option>`).join('');if([...sel.options].some(x=>x.value===v))sel.value=v;sel.parentNode.hidden=$$('.set>label').hidden=!sel.options.length;$$('.nofree').hidden=!!sel.options.length}
- const known=a?options(a):[];if(known.length&&!known.includes(a.sel))a.sel=known[0];
+ const known=wanted(f),ks=$$('#fk-'+f.id);if(!known.includes(f.sel))f.sel=known.includes(ms[0]?.sel)?ms[0].sel:known[0]||'';
+ if(ks.dataset.o!==known.join()){ks.dataset.o=known.join();ks.innerHTML=known.map(k=>`<option value="${k}">${RES[k]}</option>`).join('')}if(ks.value!==f.sel)ks.value=f.sel;
+ const a=ordered(f),o=a?.pull,pw=a?pullWait(a):'',k=o?o.k:f.sel;
  const work=ms.some(m=>m.q.length&&!blocked(m)&&!(kind(m).power&&dry(pid(m)))),any=ms.some(m=>m.q.length||Object.keys(m.buf).length);
- set($$('summary b'),f.n);set($$('summary span'),!ms.length?'empty':!f.on?'stopped':work?'running':any?'waiting':ms.some(m=>m.pull)?'waiting for '+(pullWait(ms.find(m=>m.pull))||'room'):'idle');
- $$('.run').hidden=!a;const R=a&&route(f),from=a&&(ms.some(m=>m.pull)?[...new Set(ms.filter(m=>m.pull).map(m=>m.pull.k))]:[a.sel]);
- set($$('.fr'),!a?'Add a machine below to start.':ms.length<2?'Add another machine to link them.':`Turns ${from.map(low).join(' and ')} into ${[...R.out].map(low).join(', ')}.`);
- ms.forEach((m,i)=>{const li=ol.children[i],to=[...new Set([...R.at[i],...m.q.map(e=>e.k)])],outs=[...new Set(to.flatMap(k=>gives(m,k).map(g=>low(g[0]))))];set(li.querySelector('.does'),to.length?`${to.map(low).join(', ')} → ${outs.join(', ')}`:'Nothing is going to it. Pick it below to load it.');set(li.querySelector('.st'),state(m)+(m.pull?` ${fmt(m.pull.n)} more ${low(m.pull.k)} to pull.`:''));li.querySelector('.fb').style.width=m.t%1*100+'%';li.querySelector('.many').hidden=!$$('.set').open});
- if(!a)return;const o=a.pull,pw=pullWait(a),pt=$$('.run .note');$$('.what').hidden=!known.length;$$('.lab').hidden=$$('.who').hidden=ms.length<2;e.querySelectorAll('[data-w]').forEach(b=>att(b,'aria-pressed',+b.dataset.w===a.id));
- e.querySelectorAll('button[data-k]').forEach(b=>{b.hidden=!known.includes(b.dataset.k);att(b,'aria-pressed',b.dataset.k===a.sel)});
- set($$('.run label'),`Pull ${low(a.sel)} from storage (you have ${fmt(S.have[a.sel])})`);pt.hidden=$$('[data-fo=cancel]').hidden=!o;if(o)set(pt,`Order: ${fmt(o.n)} more ${low(o.k)} to pull.${f.on&&pw?` Waiting for ${pw}.`:''}`);
+ set($$('summary b'),f.n);set($$('summary span'),!ms.length?'empty':!f.on?'stopped':work?'running':any?'waiting':a?'waiting for '+(pw||'room'):'idle');
+ $$('.run').hidden=!ms.length||!known.length&&!any;const R=route(f,k);
+ set($$('.fr'),!ms.length?'Add a machine below to start.':ms.length<2?'Add another machine to link them.':k?`Turns ${low(k)} into ${[...R.out].map(low).join(', ')}.`:'');
+ ms.forEach((m,i)=>{const li=ol.children[i],to=[...new Set([...R.at[i],...m.q.map(e=>e.k)])],outs=[...new Set(to.flatMap(k=>gives(m,k).map(g=>low(g[0]))))];set(li.querySelector('.does'),to.length?`${to.map(low).join(', ')} → ${outs.join(', ')}`:'Not used for this item.');set(li.querySelector('.st'),state(m));li.querySelector('.fb').style.width=m.t%1*100+'%';li.querySelector('.many').hidden=!$$('.set').open});
+ const pt=$$('.run .note');
+ set($$('.run .pipe label'),f.sel?`Pull ${low(f.sel)} from storage (you have ${fmt(S.have[f.sel])})`:'Pull from storage');pt.hidden=$$('[data-fo=cancel]').hidden=!o;if(o)set(pt,`Order: ${fmt(o.n)} more ${low(o.k)} to pull.${f.on&&pw?` Waiting for ${pw}.`:''}`);
  set($$('[data-fo=stop]'),f.on?'Stop':'Start');$$('[data-fo=clear]').hidden=f.on||!any}
 function drawMach(m){const e=$('m-'+m.id),M=kind(m),$$=q=>e.querySelector(q),x=needs(m),low=k=>RES[k].toLowerCase();
  const known=options(m);if(known.length&&!known.includes(m.sel))m.sel=known[0];
@@ -721,9 +723,7 @@ $('Processing').onclick=e=>{const b=e.target.closest('button');if(!b)return;cons
  const op=b.dataset.op;const pn=$('pn-'+m.id);if(op==='stop')toggle(m);else if(op==='fill'){pn.value=Math.floor(S.have[m.sel]/needs(m))*needs(m)}else if(op==='pull'){order(m,pn.value);if(+pn.value>=needs(m))pn.value=''}else if(op==='cancel'){m.pull=null;say('Order cancelled. What is already loaded stays in the machine.');save();draw()}else if(op==='clear')clear(m);else if(op)load(m,+op)};
 $('nfb').onclick=()=>{newFac($('nf').value);$('nf').value='';$('f-'+S.fac.at(-1).id).querySelector('summary').focus()};
 $('Factories').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.pull input')){e.preventDefault();e.target.parentNode.querySelector('button:last-child').click()}};
-$('fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=S.fac.find(x=>x.id===+b.closest('[data-fc]').dataset.fc);if(!f)return;const a=chosen(f),op=b.dataset.fo,li=b.closest('li'),m=li&&S.m.find(x=>x.id===+li.dataset.m),pn=$('fn-'+f.id);
- if(b.dataset.w){f.at=+b.dataset.w;pn.value='';save();draw();return}
- if(b.dataset.k){a.sel=b.dataset.k;draw();return}
+$('fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=S.fac.find(x=>x.id===+b.closest('[data-fc]').dataset.fc);if(!f)return;const op=b.dataset.fo,li=b.closest('li'),m=li&&S.m.find(x=>x.id===+li.dataset.m),pn=$('fn-'+f.id);
  if(op==='add')join(f,S.m.find(x=>x.id===+$('fa-'+f.id).value));
  else if(op==='up'){moveUp(f,m);const y=$('f-'+f.id).querySelector(`li[data-m="${m.id}"]`);(y.querySelector('[data-fo=up]')||y.querySelector('button')).focus()}
  else if(op==='out'){const t=title(m);leave(f,m);say(`${t} is free again.`);save();draw()}
@@ -731,9 +731,11 @@ $('fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=S.fa
  else if(op==='close')closeFac(f);
  else if(op==='stop'){setFac(f,!f.on);say(`${f.n} ${f.on?'started':'stopped'}.`);save();draw()}
  else if(op==='clear')clearFac(f);
- else if(op==='fill')pn.value=Math.floor(S.have[a.sel]/needs(a))*needs(a);
- else if(op==='pull'){order(a,pn.value);if(+pn.value>=needs(a))pn.value=''}
- else if(op==='cancel'){a.pull=null;say('Order cancelled. What is already loaded carries on.');save();draw()}};
+ else if(!f.sel)return;
+ else if(op==='fill'){const x=needs(entry(f,f.sel));pn.value=Math.floor(S.have[f.sel]/x)*x}
+ else if(op==='pull'){const x=needs(entry(f,f.sel));pullFac(f,pn.value);if(+pn.value>=x)pn.value=''}
+ else if(op==='cancel'){ordered(f).pull=null;say('Order cancelled. What is already loaded carries on.');save();draw()}};
+$('fl').onchange=e=>{const t=e.target;if(!t.id.startsWith('fk-'))return;const f=S.fac.find(x=>x.id===+t.id.slice(3));if(f){f.sel=t.value;$('fn-'+f.id).value='';save();draw()}};
 $('adv').onclick=advance;$('stage').ontoggle=()=>{S.fold=!$('stage').open};
 $('exp').onclick=async()=>{save();const c=btoa(JSON.stringify(S));$('code').value=c;try{await navigator.clipboard.writeText(c);say('Save code copied.')}catch{$('code').select();say('Select the save code and copy it.')}};
 $('imp').onclick=()=>{let o=null;try{o=fix(JSON.parse(atob($('code').value.trim())))}catch{}if(!o){say('That save code did not work. Check that you pasted all of it.');return}S=o;say('Save loaded.');away();save();draw()};
