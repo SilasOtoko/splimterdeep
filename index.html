@@ -189,7 +189,7 @@ const toolTier=k=>lv(k)?[6,5,4,3,2].find(t=>lv(k+t))||1:0;
 
 const FOOD={crop:10,fish:20,meat:25}; // energy each one gives
 // Machines work through a queue, first in, first out. make = input -> output, fuels = what it can burn, per = items one piece of fuel smelts (1 if left out), s = seconds per item, power = power per second while running, out = how many each item makes (amt = exceptions), need = items used at a time, rand = inputs with a random result, tell = show the recipe, hand = pumps of the bellows per item, for machines that only run by hand, what = the name of that item
-const SMELTS={clay:'brick',refclay:'searedbrick',sand:'glass',copper:'copperbar',tin:'tinbar',ore:'ingot',lead:'leadbar',gold:'goldbar',wood:'charcoal',leaddust:'leadbar',golddust:'goldbar',copperdust:'copperbar',tindust:'tinbar',irondust:'ingot'};
+const SMELTS={clay:'brick',refclay:'searedbrick',sand:'glass',copper:'copperbar',tin:'tinbar',ore:'ingot',lead:'leadbar',gold:'goldbar',wood:'charcoal',leaddust:'leadbar',golddust:'goldbar',copperdust:'copperbar',tindust:'tinbar'};
 // What the advanced crusher finds: [item, chance in %, amount]. Anything short of 100% is a chance of nothing
 const SIFT={
  stone:[['ironnugget',40,2],['coppernugget',25,2],['tinnugget',25,2],['goldnugget',10,2]],
@@ -201,7 +201,7 @@ const MACH={
  crusher:{n:'Crusher',verb:'Crush',power:5,s:8,out:2,amt:{stone:1,gravel:1},tell:1,make:{...DUSTS,stone:'gravel',gravel:'sand'}},
  advcrusher:{n:'Advanced crusher',verb:'Crush',power:10,s:4,out:2,tell:1,make:DUSTS,rand:SIFT},
  press:{n:'Mechanical press',verb:'Press',power:5,s:4,need:9,tell:1,make:{ironnugget:'ingot',coppernugget:'copperbar',tinnugget:'tinbar',goldnugget:'goldbar'}},
- efurnace:{n:'Electric furnace',verb:'Smelt',power:5,s:3,make:{...SMELTS,roastedore:'ingot'},amt:{wood:3}},
+ efurnace:{n:'Electric furnace',verb:'Smelt',power:5,s:3,make:{...SMELTS,roastedore:'ingot',irondust:'ingot'},amt:{wood:3}},
  imbuer:{n:'Alloy imbuer',verb:'Infuse',power:10,s:20,tell:1,extra:{redstone:IMBUE},make:{copperbar:'livewire'}},
  // extra = what each batch also takes from storage, the way fuel does
  smeltery:{n:'Smeltery',verb:'Melt',fuels:['coal','charcoal'],per:8,hand:12,what:'ingot',make:{bronzeblend:'bronze'}},
@@ -211,7 +211,7 @@ const MACH={
 // Fuel for one item: m.fu is the player's choice where there is one
 const fuelOf=(i,k,fu)=>{const M=MACH[i];return !M.fuels?'':M.fuels.includes(fu)?fu:M.fuels[0]};
 const perFuel=i=>MACH[i].per||1;
-const FIRST={roastedore:'Your first roasted ore. The bloomery turns it into iron blooms.',bloom:'Your first iron bloom. Hammer it into an ingot.',ironnugget:'Your first iron nuggets. Nine make an ingot.',coppernugget:'Your first copper nuggets. Nine make an ingot.',tinnugget:'Your first tin nuggets. Nine make an ingot.',goldnugget:'Your first gold nuggets. Nine make an ingot.',bronze:'Your first bronze! Three ingots make a bronze pickaxe.',searedbrick:'Your first seared bricks. The smeltery takes 16.',livewire:'Your first arcanite alloy! Four go into a surge transformer.',glass:'Your first glass. Solar panels need it.',goldbar:'Your first gold ingot.',leadbar:'Your first lead ingot. Advanced casings need four.',leaddust:'Your first crushed lead. Each one smelts into an ingot.',golddust:'Your first crushed gold. Each one smelts into an ingot.',copperdust:'Your first crushed copper. Each one smelts into an ingot.',tindust:'Your first crushed tin. Each one smelts into an ingot.',irondust:'Your first crushed iron. Each one smelts into an ingot.',charcoal:'Your first charcoal. It burns just like coal in the furnace.',brick:'Your first clay brick.',copperbar:'Your first copper ingot.',tinbar:'Your first tin ingot.',ingot:'Your first iron ingot. Three make an iron pickaxe.',coke:'Your first coal coke. It burns hot enough for steel.',steel:'Your first steel ingot! The Machines tab is open.'};
+const FIRST={roastedore:'Your first roasted ore. The bloomery turns it into iron blooms.',bloom:'Your first iron bloom. Hammer it into an ingot.',ironnugget:'Your first iron nuggets. Nine make an ingot.',coppernugget:'Your first copper nuggets. Nine make an ingot.',tinnugget:'Your first tin nuggets. Nine make an ingot.',goldnugget:'Your first gold nuggets. Nine make an ingot.',bronze:'Your first bronze! Three ingots make a bronze pickaxe.',searedbrick:'Your first seared bricks. The smeltery takes 16.',livewire:'Your first arcanite alloy! Four go into a surge transformer.',glass:'Your first glass. Solar panels need it.',goldbar:'Your first gold ingot.',leadbar:'Your first lead ingot. Advanced casings need four.',leaddust:'Your first crushed lead. Each one smelts into an ingot.',golddust:'Your first crushed gold. Each one smelts into an ingot.',copperdust:'Your first crushed copper. Each one smelts into an ingot.',tindust:'Your first crushed tin. Each one smelts into an ingot.',irondust:'Your first crushed iron. Smelt it in a bloomery or an electric furnace.',charcoal:'Your first charcoal. It burns just like coal in the furnace.',brick:'Your first clay brick.',copperbar:'Your first copper ingot.',tinbar:'Your first tin ingot.',ingot:'Your first iron ingot. Three make an iron pickaxe.',coke:'Your first coal coke. It burns hot enough for steel.',steel:'Your first steel ingot! The Machines tab is open.'};
 
 /* ---------- State ---------- */
 const $=i=>document.getElementById(i), KEY='splinterdeep-factories-v1', OLD_KEY='splinterdeep-v1'; // the main version's save is read once and never changed
@@ -254,6 +254,7 @@ const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;if(!(o.v>=6))o=
  if(o.jobs?.crusher2?.n>=1)r.jobs.advcrusher={n:1,t:0};
  const ids=new Set();let nid=1;for(const x of list)if(Number.isInteger(x.id)&&x.id>0&&!ids.has(x.id))ids.add(x.id),nid=Math.max(nid,x.id+1);else x.id=0;
  r.m=list.map(x=>{const M=MACH[x.k],mk={...M.make,...M.rand},q=(Array.isArray(x.q)?x.q:[]).filter(e=>e&&Object.hasOwn(mk,e.k)&&e.n>=1).map(e=>({k:e.k,n:Math.floor(e.n)}));
+  if(x.k==='furnace'){const n=(Array.isArray(x.q)?x.q:[]).reduce((a,e)=>a+(e?.k==='irondust'&&e.n>=1?Math.floor(e.n):0),0)+(Math.floor(x.buf?.irondust)||0);if(n>0)r.have.irondust+=n} // furnaces used to take crushed iron: give back what was inside
   const h=typeof x.heat==='object'?Object.values(x.heat||{}).reduce((a,n)=>a+n,0):x.heat; // was kept per fuel in older saves
   const y=x.pull;const buf={};for(const k in mk){const n=Math.floor(x.buf?.[k]);if(n>0&&n<=1e4)buf[k]=n}
   return{buf,pull:y&&Object.hasOwn(mk,y.k)&&y.n>=1&&y.n<=1e9?{k:y.k,n:Math.floor(y.n)}:null,id:x.id||nid++,k:x.k,q,heat:h>0&&h<1e6?Math.floor(h):0,on:x.on!==false||!q.length,shut:x.shut===true,fu:M.fuels?.includes(x.fu)?x.fu:M.fuels?.[0]||'',sel:Object.hasOwn(mk,x.sel)?x.sel:Object.keys(mk)[0],t:q.length&&x.t>=0&&x.t<1?x.t:0}});
