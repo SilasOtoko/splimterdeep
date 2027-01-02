@@ -22,7 +22,7 @@ Open `index.html` in a browser. There is no build step and nothing to install.
 - **Surface:** chop trees, hunt, fish and grow crops. Food restores the energy that chopping and mining use. One task (chop, mine or fish) can run by itself, slower than by hand. Hunting is always by hand.
 - **Underground:** each pickaxe breaks new ores and digs deeper: wood 50 m, stone 200 m, iron 500 m, steel 800 m, diamond 1400 m. Tunnels need wood supports every 10 blocks. Each pickaxe opens a depth level with its own mix of ores (`LEVELS` in the code), and you choose which level to mine.
 - **Processing:** furnace, coke oven and blast furnace for ingots, coal coke and steel, then crushers, electric furnaces and mechanical presses, which make metal sheets. Advanced crushers also get crushed metals, flint and arcanite from plain stone, gravel and sand.
-- **Machines:** wire, coils, circuits and casings, powered by heat generators, wind turbines and solar panels. They run a quarry and a tree cutter.
+- **Machines:** wire, coils, circuits and casings, powered by heat generators, wind turbines and solar panels. They run a quarry and a lumber mill.
 - **Storage:** a small shared storage, wooden to diamond chests that each add room for any item, and cheap barrels that hold one item each and upgrade to iron, gold and diamond.
 
 Machines, crafting, fishing and crops keep going while the game is closed, for up to 8 hours.
