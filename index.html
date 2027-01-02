@@ -112,9 +112,9 @@ const CHESTS=[
  {id:'diamond',n:'Diamond',holds:3584,c:{diamond:16}}];
 // Barrel tiers. Each item has one barrel. from = the tier it upgrades, holds = capacity afterwards
 const TIERS=[
- {id:'iron',n:'Iron',from:'barrel',holds:256,c:{ingot:8}},
- {id:'gold',n:'Gold',from:'iron',holds:512,c:{goldbar:8}},
- {id:'diamond',n:'Diamond',from:'gold',holds:1024,c:{diamond:4}}];
+ {id:'iron',n:'Iron',from:'barrel',holds:512,c:{ingot:8}},
+ {id:'gold',n:'Gold',from:'iron',holds:1024,c:{goldbar:8}},
+ {id:'diamond',n:'Diamond',from:'gold',holds:2048,c:{diamond:4}}];
 const tierId=(t,k)=>t==='barrel'?'barrel-'+k:`barrel-${t}-${k}`;
 const ITEMS=[
  {id:'gravel',g:'Craft',n:'Gravel',d:'Crush 1 stone into 1 gravel with your hammer.',c:{stone:1},see:s=>s.up.hammer,make:1},
@@ -267,8 +267,8 @@ const fix=o=>{const f=fresh();if(!o||!o.have||!o.tot)return null;if(!(o.v>=6))o=
  {const x=o.gen||{},ok=(n,m)=>n>0&&n<=m?n:0;r.gen={fuel:Math.floor(ok(x.fuel,1e6)),e:Math.min(GEN_FUEL,ok(x.e,1e6)),on:x.on!==false,fu:x.fu==='charcoal'?'charcoal':'coal',pull:['coal','charcoal'].includes(x.pull?.k)&&x.pull.n>=1&&x.pull.n<=1e9?{k:x.pull.k,n:Math.floor(x.pull.n)}:null};r.power=Math.max(0,r.power)}
  for(const k of['queue','sel','smelt','load'])delete r[k];
  delete r.shut;r.part=o.part&&typeof o.part==='object'?{Craft:o.part.Craft,Upgrades:o.part.Upgrades}:{};r.forge=o.forge>0&&o.forge<1?o.forge:0;
- if(!(o.v>=8))for(const k in RES){const old=o.up||{},n=t=>+old[tierId(t,k)]||0,room=TIERS.reduce((a,t,i)=>a+n(t.id)*(t.holds-(i?TIERS[i-1].holds:BARREL)),BARREL*n('barrel')); // older saves could have several per item
-  let more=room>BARREL;for(const t of TIERS){const id=tierId(t.id,k);if(more)r.up[id]=1;else delete r.up[id];more=more&&room>t.holds}
+ if(!(o.v>=8))for(const k in RES){const old=o.up||{},n=t=>+old[tierId(t,k)]||0,held=[1024,2048,4096],room=held.reduce((a,h,i)=>a+n(TIERS[i].id)*(h-(held[i-1]||512)),512*n('barrel')); // older saves could have several per item, at the sizes of that time
+  let more=room>512;TIERS.forEach((t,i)=>{const id=tierId(t.id,k);if(more)r.up[id]=1;else delete r.up[id];more=more&&room>held[i]})
   if(n('barrel')&&r.jobs['barrel-'+k]){delete r.jobs['barrel-'+k];r.have.wood+=6}}
  if(!(o.v>=9)){ // chests are general storage now: give the same amount of room, and refund any being made
   const up=o.up||{},n=id=>+up[id]>0?+up[id]:0,back=(id,c)=>{const j=Math.floor(o.jobs?.[id]?.n);if(j>0&&j<1e6)for(const k in c)r.have[k]+=c[k]*j};let more=0;
