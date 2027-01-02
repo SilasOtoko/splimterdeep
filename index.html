@@ -133,7 +133,7 @@ const ITEMS=[
  {id:'refclay',only:'smeltery',g:'Craft',n:'Refractory clay',d:'Smelt it in a furnace to get seared bricks.',c:{sand:1,clay:1,grog:1},see:s=>s.up.hammer,make:1},
  {id:'smeltery',g:'Craft',n:'Smeltery',d:'Melts bronze blend into bronze ingots. You heat it by pumping bellows, and 1 coal or charcoal melts 8.',c:{searedbrick:16},max:1,tool:1,see:s=>s.tot.copper},
  {id:'bellows',g:'Craft',n:'Bellows',d:'Pump them by hand to heat a smeltery or bloomery. Hunt deer for the leather.',c:{leather:4,wood:4},max:1,tool:1,see:s=>s.tot.copper},
- {id:'bloomery',g:'Craft',n:'Bloomery',d:'Smelts roasted iron ore and charcoal into iron blooms. You heat it by pumping bellows, then hammer each bloom into an ingot.',c:{brick:12,stone:20},max:1,tool:1,see:s=>s.tot.ore},
+ {id:'bloomery',g:'Craft',n:'Bloomery',d:'Smelts roasted or crushed iron with charcoal into iron blooms. You heat it by pumping bellows, then hammer each bloom into an ingot.',c:{brick:12,stone:20},max:1,tool:1,see:s=>s.tot.ore},
  {id:'cokebrick',only:'cokeoven',g:'Craft',n:'Coke bricks',d:'For the coke oven. Smelt clay in a furnace to get clay bricks.',c:{sand:1,clay:1,brick:1},see:s=>s.stage>=4,make:1},
  {id:'cokeoven',g:'Craft',n:'Coke oven',d:'Bakes coal into coal coke, 60 seconds each. 1 coal or charcoal as fuel bakes 8.',c:{cokebrick:27},max:1,tool:1,see:s=>s.stage>=4},
  {id:'ingot',g:'Craft',n:'Iron ingots',d:'9 iron nuggets make 1 ingot.',c:{ironnugget:9},see:s=>s.tot.ironnugget,make:1},
@@ -205,7 +205,7 @@ const MACH={
  imbuer:{n:'Alloy imbuer',verb:'Infuse',power:10,s:20,tell:1,extra:{redstone:IMBUE},make:{copperbar:'livewire'}},
  // extra = what each batch also takes from storage, the way fuel does
  smeltery:{n:'Smeltery',verb:'Melt',fuels:['coal','charcoal'],per:8,hand:12,what:'ingot',make:{bronzeblend:'bronze'}},
- bloomery:{n:'Bloomery',verb:'Smelt',hand:12,what:'bloom',tell:1,extra:{charcoal:1},make:{roastedore:'bloom'}},
+ bloomery:{n:'Bloomery',verb:'Smelt',hand:12,what:'bloom',tell:1,extra:{charcoal:1},make:{roastedore:'bloom',irondust:'bloom'}},
  cokeoven:{n:'Coke oven',verb:'Bake',fuels:['coal','charcoal'],per:8,s:60,make:{coal:'coke'}},
  blastfurnace:{n:'Blast furnace',verb:'Smelt',fuels:['coke'],unit:'iron ingot',s:60,make:{ingot:'steel'}}};
 // Fuel for one item: m.fu is the player's choice where there is one
