@@ -561,7 +561,7 @@ function drawHit(e,a){const t=S.t[a],b=BLOCKS[t.k],[bar,n,d]=e.children;
 function drawWait(e,t,total,c,idle,wait,ready,need){const[bar,n,d]=e.children;bar.style.width=t<0?0:(1-t/total)*100+'%';n.style.color=c;const x=t<0?(need?[idle[0],need]:idle):t>0?wait:ready;set(n,x[0]);set(d,x[1]);att(e,'aria-disabled',t>0||t<0&&!!need)}
 const panel=m=>{const M=kind(m),e=document.createElement('details');e.className='mach';e.id='m-'+m.id;e.dataset.m=m.id;e.dataset.k=m.k;e.open=!m.shut;
  e.innerHTML=`<summary><b></b> <span></span></summary><p class="ft"></p><div class="bar"><i class="fb"></i></div>
-<div class="many pick" role="group" aria-label="What to load">${takes(m).map(k=>`<button data-k="${k}">${RES[k].replace(/ (ore|logs|nuggets)/,'')}</button>`).join('')}</div>
+<div class="many pick" role="group" aria-label="What to load">${takes(m).map(k=>`<button data-k="${k}">${RES[k].replace(/ (ore|logs)/,'')}</button>`).join('')}</div>
 ${M.fuels?.length>1?`<div class="fuel"><span>Fuel</span><div class="many pick" role="group" aria-label="Fuel">${M.fuels.map(k=>`<button data-fu="${k}">${RES[k]}</button>`).join('')}</div></div>`:''}
 <p class="note" hidden></p><div class="many"><button data-op="1">${M.verb} 1</button><button data-op="16">${M.verb} 16</button><button data-op="64"></button></div>
 ${M.hand?`<button class="hit" data-a="${pid(m)}"><i></i><span></span><span></span></button>${m.k==='bloomery'?`<button class="hit" data-a="forge"><i></i><span></span><span></span></button>`:''}`:''}
@@ -586,7 +586,7 @@ function drawFacs(fresh){const L=$('fl'),key=S.fac.map(f=>f.id).join();if(fresh)
  S.fac.forEach(drawFac)}
 function drawFac(f){const e=$('f-'+f.id),$$=q=>e.querySelector(q),ms=crew(f),a=ms[0],low=k=>RES[k].toLowerCase(),ol=$$('.line'),key=f.ms.join()+'|'+S.m.length;
  if(ol.dataset.o!==key){ol.dataset.o=key;ol.innerHTML=ms.map((m,i)=>`<li data-m="${m.id}"><b>${i+1}. ${title(m)}</b><p class="does"></p><p class="st"></p><div class="bar"><i class="fb"></i></div><div class="many" hidden>${i?`<button data-fo="up" aria-label="Move ${title(m)} up">Move up</button>`:''}<button data-fo="out" aria-label="Remove ${title(m)} from the factory">Remove</button></div></li>`).join('');
-  const P=$$('.run .pick'),ks=a?takes(a):[];P.innerHTML=ks.map(k=>`<button data-k="${k}">${RES[k].replace(/ (ore|logs|nuggets)/,'')}</button>`).join('')}
+  const P=$$('.run .pick'),ks=a?takes(a):[];P.innerHTML=ks.map(k=>`<button data-k="${k}">${RES[k].replace(/ (ore|logs)/,'')}</button>`).join('')}
  const fk=linkable().map(m=>m.id+title(m)).join(),sel=$$('.set select');if(sel.dataset.o!==fk){const v=sel.value;sel.dataset.o=fk;sel.innerHTML=linkable().map(m=>`<option value="${m.id}">${title(m)}</option>`).join('');if([...sel.options].some(x=>x.value===v))sel.value=v;sel.parentNode.hidden=$$('.set>label').hidden=!sel.options.length;$$('.nofree').hidden=!!sel.options.length}
  const known=a?options(a):[];if(known.length&&!known.includes(a.sel))a.sel=known[0];
  const work=ms.some(m=>m.q.length&&!blocked(m)&&!(kind(m).power&&dry(pid(m)))),any=ms.some(m=>m.q.length||Object.keys(m.buf).length);
@@ -604,7 +604,7 @@ function drawMach(m){const e=$('m-'+m.id),M=kind(m),$$=q=>e.querySelector(q),x=n
  set($$('summary b'),title(m));set($$('summary span'),!tot?m.pull&&m.on?'waiting for '+(pullWait(m)||'room'):'idle':!m.on?'stopped':tot&&blocked(m)?'waiting for room':slow&&dry(id)?'no power':time+' left');
  set($$('.ft'),(tot?`${takes(m).filter(k=>inside(m,k)).map(k=>inside(m,k)*x+' '+low(k)).concat(extras(m).map(([e,c])=>c*tot+' '+low(e))).join(', ')} (${tot*x} / ${cap(m)*x} full). ${m.on?time+' left.':'Stopped with '+time+' to go.'}`:'Empty.')
   +(wait||(M.power?tot?'':` Uses ${M.power} power per second.`:m.heat?` Fuel inside for ${m.heat} more.`:tot||!f?'':` 1 ${low(f)} ${M.verb.toLowerCase()}s ${perFuel(m.k)} ${M.unit||'item'}${perFuel(m.k)>1?M.unit==='batch'?'es':'s':''}.`))+(M.make[m.sel]==='charcoal'?` 1 wood makes ${gives(m,'wood')[0][2]} charcoal.`:M.make[m.sel]==='roastedore'?` ${RES[m.sel]} comes out roasted, ready for a bloomery.`:''));
- const nt=$$('.note');nt.hidden=!M.tell||!known.length;if(!nt.hidden){const g=gives(m,m.sel),no=100-g.reduce((a,y)=>a+y[1],0);set(nt,`${x} ${x<2?low(m.sel).replace(/ingots$/,'ingot'):low(m.sel)}${extras(m).map(([e,c])=>` and ${c} ${low(e)} (you have ${fmt(S.have[e])})`).join('')} ${extras(m).length?'make':'gives'}: ${g.map(([k,p,c])=>`${c} ${low(k)}${p<100?` ${p}%`:''}`).join(', ')}${no?`, nothing ${no}%`:''}.`)}
+ const nt=$$('.note');nt.hidden=!M.tell||!known.length;if(!nt.hidden){const g=gives(m,m.sel),no=100-g.reduce((a,y)=>a+y[1],0);set(nt,`${x} ${x<2?low(m.sel).replace(/ingots$/,'ingot'):low(m.sel)}${extras(m).map(([e,c])=>` and ${c} ${low(e)} (you have ${fmt(S.have[e])})`).join('')} ${x>1||extras(m).length?'make':'gives'}: ${g.map(([k,p,c])=>`${c} ${c<2?low(k).replace(/(ingot|bloom)s$/,'$1'):low(k)}${p<100?` ${p}%`:''}`).join(', ')}${no?`, nothing ${no}%`:''}.`)}
  $$('.fb').style.width=m.t%1*100+'%';$$('.bar').hidden=!!M.hand;
  if(M.hand){const show=(h,w,c,t,d,no)=>{const[bar,b,l]=h.children;bar.style.width=w%1*100+'%';b.style.color=c;set(b,t);set(l,no||d);att(h,'aria-disabled',!!no)}, [h,f]=e.querySelectorAll('.hit');
   show(h,m.t,COL[gives(m,m.sel)[0][0]],'Pump the bellows',`${M.hand} pumps per ${M.what}, ${SWING_ENERGY} energy each`,stuckHand(m));
